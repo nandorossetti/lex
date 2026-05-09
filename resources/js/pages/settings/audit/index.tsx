@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { DateRangePicker } from '@/components/ui/date-picker';
 import { Label } from '@/components/ui/label';
 import {
     Select,
@@ -121,21 +121,15 @@ export default function AuditIndex({ logs, action_labels, filters }: Props) {
                         </Select>
                     </div>
                     <div className="grid gap-1.5">
-                        <Label htmlFor="filter-from">Desde</Label>
-                        <Input
-                            id="filter-from"
-                            type="date"
-                            value={from}
-                            onChange={(e) => setFrom(e.target.value)}
-                        />
-                    </div>
-                    <div className="grid gap-1.5">
-                        <Label htmlFor="filter-to">Hasta</Label>
-                        <Input
-                            id="filter-to"
-                            type="date"
-                            value={to}
-                            onChange={(e) => setTo(e.target.value)}
+                        <Label htmlFor="filter-range">Rango de fechas</Label>
+                        <DateRangePicker
+                            id="filter-range"
+                            value={{ from, to }}
+                            onChange={({ from: f, to: t }) => {
+                                setFrom(f);
+                                setTo(t);
+                            }}
+                            placeholder="Todas las fechas"
                         />
                     </div>
                     <div className="flex items-end gap-2">

@@ -14,6 +14,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -244,15 +245,12 @@ export function CaseForm({ mode, options, legalCase }: Props) {
                             Fecha de apertura
                             <span className="ml-1 text-red-600">*</span>
                         </Label>
-                        <Input
+                        <DatePicker
                             id="opened_at"
-                            type="date"
                             value={form.data.opened_at}
-                            onChange={(e) =>
-                                form.setData('opened_at', e.target.value)
-                            }
-                            max={todayIso()}
-                            required
+                            onChange={(v) => form.setData('opened_at', v)}
+                            placeholder="Selecciona fecha"
+                            disableFuture
                         />
                         <InputError message={form.errors.opened_at} />
                     </div>

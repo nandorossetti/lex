@@ -6,6 +6,7 @@ import { DocumentTypeSelect } from '@/components/documents/DocumentTypeSelect';
 import InputError from '@/components/input-error';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
@@ -446,13 +447,12 @@ export function DocumentUploadDropzone({
                         <Label htmlFor="document_date">
                             Fecha del documento
                         </Label>
-                        <Input
+                        <DatePicker
                             id="document_date"
-                            type="date"
                             value={form.data.document_date}
-                            onChange={(e) =>
-                                form.setData('document_date', e.target.value)
-                            }
+                            onChange={(v) => form.setData('document_date', v)}
+                            placeholder="Selecciona fecha"
+                            disableFuture
                         />
                         <InputError message={form.errors.document_date} />
                     </div>

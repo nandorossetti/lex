@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -158,14 +159,13 @@ export function ProvisionForm({
                                 Fecha solicitud
                                 <span className="ml-1 text-red-600">*</span>
                             </Label>
-                            <Input
+                            <DatePicker
                                 id="provision_requested_at"
-                                type="date"
                                 value={form.data.requested_at}
-                                onChange={(e) =>
-                                    form.setData('requested_at', e.target.value)
+                                onChange={(v) =>
+                                    form.setData('requested_at', v)
                                 }
-                                required
+                                placeholder="Selecciona fecha"
                             />
                             <InputError message={form.errors.requested_at} />
                         </div>
@@ -196,13 +196,11 @@ export function ProvisionForm({
                             <Label htmlFor="provision_received_at">
                                 Fecha recepción
                             </Label>
-                            <Input
+                            <DatePicker
                                 id="provision_received_at"
-                                type="date"
                                 value={form.data.received_at}
-                                onChange={(e) =>
-                                    form.setData('received_at', e.target.value)
-                                }
+                                onChange={(v) => form.setData('received_at', v)}
+                                placeholder="Selecciona fecha"
                             />
                             <InputError message={form.errors.received_at} />
                         </div>

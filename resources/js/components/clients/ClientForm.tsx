@@ -12,6 +12,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -284,16 +285,14 @@ export function ClientForm({
                                 <Label htmlFor="birth_date">
                                     Fecha de nacimiento
                                 </Label>
-                                <Input
+                                <DatePicker
                                     id="birth_date"
-                                    type="date"
                                     value={form.data.birth_date}
-                                    onChange={(e) =>
-                                        form.setData(
-                                            'birth_date',
-                                            e.target.value,
-                                        )
+                                    onChange={(v) =>
+                                        form.setData('birth_date', v)
                                     }
+                                    placeholder="Selecciona fecha"
+                                    disableFuture
                                 />
                                 <InputError message={form.errors.birth_date} />
                             </div>
@@ -516,18 +515,19 @@ export function ClientForm({
                         <Label htmlFor="data_protection_notice_delivered_at">
                             Cláusula RGPD entregada el
                         </Label>
-                        <Input
+                        <DatePicker
                             id="data_protection_notice_delivered_at"
-                            type="date"
                             value={
                                 form.data.data_protection_notice_delivered_at
                             }
-                            onChange={(e) =>
+                            onChange={(v) =>
                                 form.setData(
                                     'data_protection_notice_delivered_at',
-                                    e.target.value,
+                                    v,
                                 )
                             }
+                            placeholder="Fecha de entrega"
+                            disableFuture
                         />
                         <InputError
                             message={

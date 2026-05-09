@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -142,14 +143,12 @@ export function PaymentForm({
                                 Fecha
                                 <span className="ml-1 text-red-600">*</span>
                             </Label>
-                            <Input
+                            <DatePicker
                                 id="payment_paid_at"
-                                type="date"
                                 value={form.data.paid_at}
-                                onChange={(e) =>
-                                    form.setData('paid_at', e.target.value)
-                                }
-                                required
+                                onChange={(v) => form.setData('paid_at', v)}
+                                placeholder="Selecciona fecha"
+                                disableFuture
                             />
                             <InputError message={form.errors.paid_at} />
                         </div>

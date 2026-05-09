@@ -2,7 +2,6 @@ import { Head, Link, router } from '@inertiajs/react';
 import {
     AlertTriangle,
     Banknote,
-    CalendarRange,
     Filter,
     Gavel,
     Hourglass,
@@ -46,13 +45,8 @@ import {
     ChartTooltipContent,
 } from '@/components/ui/chart';
 import type { ChartConfig } from '@/components/ui/chart';
-import { Input } from '@/components/ui/input';
+import { DateRangePicker } from '@/components/ui/date-picker';
 import { Label } from '@/components/ui/label';
-import {
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-} from '@/components/ui/popover';
 import {
     Select,
     SelectContent,
@@ -216,46 +210,29 @@ export default function ReportsIndex({
 
                 {/* Filtros */}
                 <div className="flex flex-wrap items-end gap-2 rounded-md border bg-card p-3">
-                    <Popover>
-                        <PopoverTrigger asChild>
-                            <Button variant="outline" size="sm">
-                                <CalendarRange
-                                    className="mr-1 size-4"
-                                    aria-hidden
-                                />
-                                {filters.from && filters.to
-                                    ? `${fmtDate(filters.from)} → ${fmtDate(filters.to)}`
-                                    : 'Rango de fechas'}
-                            </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-72">
-                            <div className="grid gap-3">
-                                <div className="grid gap-1">
-                                    <Label htmlFor="filter-from">Desde</Label>
-                                    <Input
-                                        id="filter-from"
-                                        type="date"
-                                        value={from}
-                                        onChange={(e) =>
-                                            setFrom(e.target.value)
-                                        }
-                                    />
-                                </div>
-                                <div className="grid gap-1">
-                                    <Label htmlFor="filter-to">Hasta</Label>
-                                    <Input
-                                        id="filter-to"
-                                        type="date"
-                                        value={to}
-                                        onChange={(e) => setTo(e.target.value)}
-                                    />
-                                </div>
-                                <Button size="sm" onClick={apply}>
-                                    Aplicar fechas
-                                </Button>
-                            </div>
-                        </PopoverContent>
-                    </Popover>
+                    <DateRangePicker
+                        value={{ from, to }}
+                        onChange={({ from: f, to: t }) => {
+                            setFrom(f);
+                            setTo(t);
+                            router.get(
+                                '/informes',
+                                {
+                                    from: f || undefined,
+                                    to: t || undefined,
+                                    legal_area: legalArea || undefined,
+                                    responsible:
+                                        filters.responsible || undefined,
+                                },
+                                {
+                                    preserveState: true,
+                                    preserveScroll: true,
+                                    replace: true,
+                                },
+                            );
+                        }}
+                        placeholder="Rango de fechas"
+                    />
 
                     <div className="grid gap-1">
                         <Label

@@ -5,6 +5,7 @@ import { CourtCombobox } from '@/components/cases/CourtCombobox';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -380,28 +381,23 @@ export function ProceedingForm({
                             <Label htmlFor="admission_date">
                                 Fecha admisión
                             </Label>
-                            <Input
+                            <DatePicker
                                 id="admission_date"
-                                type="date"
                                 value={form.data.admission_date}
-                                onChange={(e) =>
-                                    form.setData(
-                                        'admission_date',
-                                        e.target.value,
-                                    )
+                                onChange={(v) =>
+                                    form.setData('admission_date', v)
                                 }
+                                placeholder="Selecciona fecha"
                             />
                             <InputError message={form.errors.admission_date} />
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="trial_date">Fecha juicio</Label>
-                            <Input
+                            <DatePicker
                                 id="trial_date"
-                                type="date"
                                 value={form.data.trial_date}
-                                onChange={(e) =>
-                                    form.setData('trial_date', e.target.value)
-                                }
+                                onChange={(v) => form.setData('trial_date', v)}
+                                placeholder="Selecciona fecha"
                             />
                             <InputError message={form.errors.trial_date} />
                         </div>
@@ -409,16 +405,13 @@ export function ProceedingForm({
                             <Label htmlFor="judgment_date">
                                 Fecha sentencia
                             </Label>
-                            <Input
+                            <DatePicker
                                 id="judgment_date"
-                                type="date"
                                 value={form.data.judgment_date}
-                                onChange={(e) =>
-                                    form.setData(
-                                        'judgment_date',
-                                        e.target.value,
-                                    )
+                                onChange={(v) =>
+                                    form.setData('judgment_date', v)
                                 }
+                                placeholder="Selecciona fecha"
                             />
                             <InputError message={form.errors.judgment_date} />
                         </div>
@@ -451,16 +444,13 @@ export function ProceedingForm({
                             <Label htmlFor="appeal_deadline">
                                 Plazo recurso
                             </Label>
-                            <Input
+                            <DatePicker
                                 id="appeal_deadline"
-                                type="date"
                                 value={form.data.appeal_deadline}
-                                onChange={(e) =>
-                                    form.setData(
-                                        'appeal_deadline',
-                                        e.target.value,
-                                    )
+                                onChange={(v) =>
+                                    form.setData('appeal_deadline', v)
                                 }
+                                placeholder="Selecciona fecha"
                             />
                             <InputError message={form.errors.appeal_deadline} />
                         </div>
