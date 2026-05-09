@@ -16,10 +16,17 @@ createInertiaApp({
                 return null;
             case name.startsWith('auth/'):
                 return AuthLayout;
+            case name.startsWith('settings/audit/'):
+            case name.startsWith('settings/users/'):
+                // Páginas administrativas que envuelven con <AppLayout> dentro
+                // y no usan el SettingsLayout de preferencias del usuario.
+                return null;
             case name.startsWith('settings/'):
                 return [AppLayout, SettingsLayout];
             default:
-                return AppLayout;
+                // Las páginas default envuelven con <AppLayout> dentro de su
+                // propio render. Devolver AppLayout aquí causaría doble wrap.
+                return null;
         }
     },
     strictMode: true,

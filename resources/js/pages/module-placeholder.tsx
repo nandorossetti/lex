@@ -7,6 +7,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import AppLayout from '@/layouts/app-layout';
 
 type ModulePlaceholderProps = {
     title: string;
@@ -20,9 +21,9 @@ export default function ModulePlaceholder({
     phase,
 }: ModulePlaceholderProps) {
     return (
-        <>
+        <AppLayout>
             <Head title={title} />
-            <div className="flex h-full flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="flex h-full flex-1 flex-col gap-6 p-3 lg:p-6">
                 <div className="space-y-1">
                     <p className="text-sm font-medium text-muted-foreground">
                         {phase}
@@ -52,6 +53,6 @@ export default function ModulePlaceholder({
                     </CardContent>
                 </Card>
             </div>
-        </>
+        </AppLayout>
     );
 }
