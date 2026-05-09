@@ -20,6 +20,7 @@ import { CasePartyForm } from '@/components/cases/CasePartyForm';
 import { CaseSummaryCard } from '@/components/cases/CaseSummaryCard';
 import { ProceedingForm } from '@/components/cases/ProceedingForm';
 import { CommunicationsTimeline } from '@/components/communications/CommunicationsTimeline';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { DocumentsList } from '@/components/documents/DocumentsList';
 import { CaseBalanceTable } from '@/components/finance/CaseBalanceTable';
 import { ExpenseForm } from '@/components/finance/ExpenseForm';
@@ -50,6 +51,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
 import { usePermissions } from '@/hooks/use-permissions';
 import AppLayout from '@/layouts/app-layout';
 import { buildDocumentOptions } from '@/lib/document-options';
@@ -149,18 +151,25 @@ export default function CasesShow({
         setPartySheetOpen(true);
     };
 
-    const handleDeleteParty = (party: CasePartyResource) => {
-        const confirmed = window.confirm(
-            `¿Eliminar la parte "${party.name}" del expediente?`,
-        );
+    const [partyToDelete, setPartyToDelete] =
+        useState<CasePartyResource | null>(null);
 
-        if (!confirmed) {
+    const handleDeleteParty = (party: CasePartyResource) => {
+        setPartyToDelete(party);
+    };
+
+    const confirmDeleteParty = () => {
+        if (!partyToDelete) {
             return;
         }
 
-        router.delete(`/expedientes/${legalCase.id}/partes/${party.id}`, {
-            preserveScroll: true,
-        });
+        router.delete(
+            `/expedientes/${legalCase.id}/partes/${partyToDelete.id}`,
+            {
+                preserveScroll: true,
+                onFinish: () => setPartyToDelete(null),
+            },
+        );
     };
 
     // ----- Procedimientos -----
@@ -673,7 +682,7 @@ export default function CasesShow({
                             Motivo
                             <span className="ml-1 text-red-600">*</span>
                         </Label>
-                        <textarea
+                        <Textarea
                             id="archive_reason"
                             rows={4}
                             className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
@@ -708,6 +717,24 @@ export default function CasesShow({
                     </form>
                 </DialogContent>
             </Dialog>
+
+            <ConfirmDialog
+                open={partyToDelete !== null}
+                onOpenChange={(o) => {
+                    if (!o) {
+                        setPartyToDelete(null);
+                    }
+                }}
+                title="Eliminar parte"
+                description={
+                    partyToDelete
+                        ? `Vas a eliminar a "${partyToDelete.name}" del expediente.`
+                        : ''
+                }
+                confirmLabel="Eliminar"
+                variant="destructive"
+                onConfirm={confirmDeleteParty}
+            />
         </AppLayout>
     );
 }

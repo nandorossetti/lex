@@ -22,6 +22,7 @@ import {
     SheetTitle,
 } from '@/components/ui/sheet';
 import { Spinner } from '@/components/ui/spinner';
+import { Textarea } from '@/components/ui/textarea';
 import type {
     CommunicationDirection,
     CommunicationOptions,
@@ -279,7 +280,7 @@ export function CommunicationForm({
 
                     <div className="grid gap-2">
                         <Label htmlFor="com-summary">Resumen</Label>
-                        <textarea
+                        <Textarea
                             id="com-summary"
                             rows={4}
                             maxLength={5000}
@@ -294,7 +295,7 @@ export function CommunicationForm({
 
                     <div className="grid gap-2">
                         <Label htmlFor="com-next-action">Próxima acción</Label>
-                        <textarea
+                        <Textarea
                             id="com-next-action"
                             rows={2}
                             maxLength={5000}

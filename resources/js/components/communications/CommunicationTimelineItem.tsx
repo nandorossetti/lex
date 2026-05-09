@@ -1,9 +1,11 @@
 import { Link, router } from '@inertiajs/react';
 import { Download, FileText, Pencil, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 
 import { CommunicationDirectionBadge } from '@/components/communications/CommunicationDirectionBadge';
 import { CommunicationTypeBadge } from '@/components/communications/CommunicationTypeBadge';
 import { CommunicationVisibilityBadge } from '@/components/communications/CommunicationVisibilityBadge';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import type { CommunicationResource } from '@/types/communications';
@@ -32,17 +34,14 @@ function formatDateTime(value: string | null | undefined): string {
 }
 
 export function CommunicationTimelineItem({ communication, onEdit }: Props) {
-    const handleDelete = () => {
-        const confirmed = window.confirm(
-            '¿Eliminar esta comunicación? La acción quedará registrada en auditoría.',
-        );
+    const [confirmOpen, setConfirmOpen] = useState(false);
 
-        if (!confirmed) {
-            return;
-        }
+    const handleDelete = () => setConfirmOpen(true);
 
+    const confirmDelete = () => {
         router.delete(`/comunicaciones/${communication.id}`, {
             preserveScroll: true,
+            onFinish: () => setConfirmOpen(false),
         });
     };
 
@@ -173,6 +172,15 @@ export function CommunicationTimelineItem({ communication, onEdit }: Props) {
                     </div>
                 </div>
             </CardContent>
+            <ConfirmDialog
+                open={confirmOpen}
+                onOpenChange={setConfirmOpen}
+                title="Eliminar comunicación"
+                description="Vas a eliminar esta comunicación. La acción quedará registrada en auditoría."
+                confirmLabel="Eliminar"
+                variant="destructive"
+                onConfirm={confirmDelete}
+            />
         </Card>
     );
 }

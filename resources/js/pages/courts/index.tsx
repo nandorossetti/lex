@@ -1,9 +1,10 @@
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
 import { Building2, Pencil, Plus, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import { PaginationLinks } from '@/components/pagination-links';
 import { PermissionGate } from '@/components/permission-gate';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -33,6 +34,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
 import type { CourtListRow, CourtResource, Jurisdiction } from '@/types/cases';
@@ -344,35 +346,7 @@ export default function CourtsIndex({
                             Mostrando {courts.from ?? 0}–{courts.to ?? 0} de{' '}
                             {courts.total}
                         </p>
-                        <div className="flex flex-wrap items-center gap-1">
-                            {courts.links.map((link, i) => (
-                                <Button
-                                    key={i}
-                                    variant={
-                                        link.active ? 'default' : 'outline'
-                                    }
-                                    size="sm"
-                                    disabled={!link.url}
-                                    asChild={Boolean(link.url)}
-                                >
-                                    {link.url ? (
-                                        <Link href={link.url} preserveScroll>
-                                            <span
-                                                dangerouslySetInnerHTML={{
-                                                    __html: link.label,
-                                                }}
-                                            />
-                                        </Link>
-                                    ) : (
-                                        <span
-                                            dangerouslySetInnerHTML={{
-                                                __html: link.label,
-                                            }}
-                                        />
-                                    )}
-                                </Button>
-                            ))}
-                        </div>
+                        <PaginationLinks links={courts.links} />
                     </div>
                 )}
             </div>
@@ -618,10 +592,9 @@ function CourtFormSheet({
 
                     <div className="grid gap-2">
                         <Label htmlFor="court_notes">Notas internas</Label>
-                        <textarea
+                        <Textarea
                             id="court_notes"
                             rows={3}
-                            className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
                             value={form.data.notes}
                             onChange={(e) =>
                                 form.setData('notes', e.target.value)

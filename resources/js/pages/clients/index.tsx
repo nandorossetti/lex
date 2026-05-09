@@ -2,7 +2,9 @@ import { Head, Link, router } from '@inertiajs/react';
 import { Eye, Pencil, Plus, Search, Trash2, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import Heading from '@/components/heading';
+import { PaginationLinks } from '@/components/pagination-links';
 import { PermissionGate } from '@/components/permission-gate';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -111,17 +113,22 @@ export default function ClientsIndex({ clients, filters, options }: Props) {
         };
     }, [q, type, documentType]);
 
-    const handleDelete = (client: ClientListRow) => {
-        const confirmed = window.confirm(
-            `¿Eliminar definitivamente a "${client.display_name}"? Se hará un soft-delete y se podrá recuperar desde la base de datos.`,
-        );
+    const [clientToDelete, setClientToDelete] = useState<ClientListRow | null>(
+        null,
+    );
 
-        if (!confirmed) {
+    const handleDelete = (client: ClientListRow) => {
+        setClientToDelete(client);
+    };
+
+    const confirmDelete = () => {
+        if (!clientToDelete) {
             return;
         }
 
-        router.delete(`/clientes/${client.id}`, {
+        router.delete(`/clientes/${clientToDelete.id}`, {
             preserveScroll: true,
+            onFinish: () => setClientToDelete(null),
         });
     };
 
@@ -353,38 +360,28 @@ export default function ClientsIndex({ clients, filters, options }: Props) {
                             Mostrando {clients.from ?? 0}–{clients.to ?? 0} de{' '}
                             {clients.total}
                         </p>
-                        <div className="flex flex-wrap items-center gap-1">
-                            {clients.links.map((link, i) => (
-                                <Button
-                                    key={i}
-                                    variant={
-                                        link.active ? 'default' : 'outline'
-                                    }
-                                    size="sm"
-                                    disabled={!link.url}
-                                    asChild={Boolean(link.url)}
-                                >
-                                    {link.url ? (
-                                        <Link href={link.url} preserveScroll>
-                                            <span
-                                                dangerouslySetInnerHTML={{
-                                                    __html: link.label,
-                                                }}
-                                            />
-                                        </Link>
-                                    ) : (
-                                        <span
-                                            dangerouslySetInnerHTML={{
-                                                __html: link.label,
-                                            }}
-                                        />
-                                    )}
-                                </Button>
-                            ))}
-                        </div>
+                        <PaginationLinks links={clients.links} />
                     </div>
                 )}
             </div>
+
+            <ConfirmDialog
+                open={clientToDelete !== null}
+                onOpenChange={(o) => {
+                    if (!o) {
+                        setClientToDelete(null);
+                    }
+                }}
+                title="Eliminar cliente"
+                description={
+                    clientToDelete
+                        ? `Vas a eliminar a "${clientToDelete.display_name}". Se hará un soft-delete y se podrá recuperar desde la base de datos.`
+                        : ''
+                }
+                confirmLabel="Eliminar"
+                variant="destructive"
+                onConfirm={confirmDelete}
+            />
         </AppLayout>
     );
 }

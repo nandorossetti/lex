@@ -25,6 +25,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
+import { Textarea } from '@/components/ui/textarea';
 import type {
     CaseEditResource,
     CaseOptions,
@@ -430,7 +431,7 @@ export function CaseForm({ mode, options, legalCase }: Props) {
 
                     <div className="grid gap-2">
                         <Label htmlFor="description">Descripción</Label>
-                        <textarea
+                        <Textarea
                             id="description"
                             rows={4}
                             className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
@@ -445,7 +446,7 @@ export function CaseForm({ mode, options, legalCase }: Props) {
 
                     <div className="grid gap-2">
                         <Label htmlFor="case_notes">Notas internas</Label>
-                        <textarea
+                        <Textarea
                             id="case_notes"
                             rows={3}
                             className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"

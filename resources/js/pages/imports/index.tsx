@@ -1,6 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { Upload } from 'lucide-react';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
@@ -8,6 +8,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import {
     Table,
     TableBody,
@@ -30,6 +37,9 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 export default function ImportsIndex({ imports }: Props) {
     const inputRef = useRef<HTMLInputElement>(null);
+    const [type, setType] = useState<'clients_cases' | 'clients'>(
+        'clients_cases',
+    );
 
     function submit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -59,21 +69,27 @@ export default function ImportsIndex({ imports }: Props) {
                     </CardHeader>
                     <CardContent>
                         <form onSubmit={submit} className="space-y-3">
-                            <div>
+                            <div className="grid gap-1.5">
                                 <Label htmlFor="type">Plantilla</Label>
-                                <select
-                                    id="type"
-                                    name="type"
-                                    defaultValue="clients_cases"
-                                    className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                                <Select
+                                    value={type}
+                                    onValueChange={(v) =>
+                                        setType(v as typeof type)
+                                    }
                                 >
-                                    <option value="clients_cases">
-                                        Clientes y expedientes
-                                    </option>
-                                    <option value="clients">
-                                        Solo clientes
-                                    </option>
-                                </select>
+                                    <SelectTrigger id="type">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="clients_cases">
+                                            Clientes y expedientes
+                                        </SelectItem>
+                                        <SelectItem value="clients">
+                                            Solo clientes
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <input type="hidden" name="type" value={type} />
                             </div>
                             <div>
                                 <Label htmlFor="file">Fichero</Label>

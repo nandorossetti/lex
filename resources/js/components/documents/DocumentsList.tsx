@@ -2,6 +2,7 @@ import { Link, router } from '@inertiajs/react';
 import { Download, FileText, Filter, Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { DocumentConfidentialityBadge } from '@/components/documents/DocumentConfidentialityBadge';
 import { DocumentUploadDropzone } from '@/components/documents/DocumentUploadDropzone';
 import { OcrStatusBadge } from '@/components/documents/OcrStatusBadge';
@@ -84,17 +85,22 @@ export function DocumentsList({
 
     const isFiltered = Boolean(filterType || filterOcr);
 
-    const handleDelete = (doc: DocumentSummary) => {
-        const confirmed = window.confirm(
-            `¿Eliminar el documento "${doc.title}"? Esta acción quedará registrada en auditoría.`,
-        );
+    const [docToDelete, setDocToDelete] = useState<DocumentSummary | null>(
+        null,
+    );
 
-        if (!confirmed) {
+    const handleDelete = (doc: DocumentSummary) => {
+        setDocToDelete(doc);
+    };
+
+    const confirmDelete = () => {
+        if (!docToDelete) {
             return;
         }
 
-        router.delete(`/documentos/${doc.id}`, {
+        router.delete(`/documentos/${docToDelete.id}`, {
             preserveScroll: true,
+            onFinish: () => setDocToDelete(null),
         });
     };
 
@@ -297,6 +303,24 @@ export function DocumentsList({
                     options={options}
                 />
             )}
+
+            <ConfirmDialog
+                open={docToDelete !== null}
+                onOpenChange={(o) => {
+                    if (!o) {
+                        setDocToDelete(null);
+                    }
+                }}
+                title="Eliminar documento"
+                description={
+                    docToDelete
+                        ? `Vas a eliminar el documento "${docToDelete.title}". La acción quedará registrada en auditoría.`
+                        : ''
+                }
+                confirmLabel="Eliminar"
+                variant="destructive"
+                onConfirm={confirmDelete}
+            />
         </div>
     );
 }

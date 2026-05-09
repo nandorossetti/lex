@@ -1,9 +1,11 @@
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import { PaginationLinks } from '@/components/pagination-links';
 import { RoleBadge } from '@/components/role-badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -63,14 +65,20 @@ export default function UsersIndex({
 }: Props) {
     const [editing, setEditing] = useState<UserRow | null>(null);
     const [creating, setCreating] = useState(false);
+    const [userToDelete, setUserToDelete] = useState<UserRow | null>(null);
 
     const handleDelete = (user: UserRow) => {
-        if (!confirm(`¿Seguro que quieres eliminar a ${user.name}?`)) {
+        setUserToDelete(user);
+    };
+
+    const confirmDelete = () => {
+        if (!userToDelete) {
             return;
         }
 
-        router.delete(`/configuracion/usuarios/${user.id}`, {
+        router.delete(`/configuracion/usuarios/${userToDelete.id}`, {
             preserveScroll: true,
+            onFinish: () => setUserToDelete(null),
         });
     };
 
@@ -173,35 +181,7 @@ export default function UsersIndex({
                     </Table>
                 </div>
 
-                {users.last_page > 1 && (
-                    <div className="flex flex-wrap items-center gap-1">
-                        {users.links.map((link, i) => (
-                            <Button
-                                key={i}
-                                variant={link.active ? 'default' : 'outline'}
-                                size="sm"
-                                disabled={!link.url}
-                                asChild={Boolean(link.url)}
-                            >
-                                {link.url ? (
-                                    <Link href={link.url} preserveScroll>
-                                        <span
-                                            dangerouslySetInnerHTML={{
-                                                __html: link.label,
-                                            }}
-                                        />
-                                    </Link>
-                                ) : (
-                                    <span
-                                        dangerouslySetInnerHTML={{
-                                            __html: link.label,
-                                        }}
-                                    />
-                                )}
-                            </Button>
-                        ))}
-                    </div>
-                )}
+                {users.last_page > 1 && <PaginationLinks links={users.links} />}
             </div>
 
             <UserFormSheet
@@ -218,6 +198,24 @@ export default function UsersIndex({
                 user={editing}
                 availableRoles={available_roles}
                 roleLabels={role_labels}
+            />
+
+            <ConfirmDialog
+                open={userToDelete !== null}
+                onOpenChange={(o) => {
+                    if (!o) {
+                        setUserToDelete(null);
+                    }
+                }}
+                title="Eliminar usuario"
+                description={
+                    userToDelete
+                        ? `Vas a eliminar a "${userToDelete.name}". Esta acción quedará registrada en auditoría.`
+                        : ''
+                }
+                confirmLabel="Eliminar"
+                variant="destructive"
+                onConfirm={confirmDelete}
             />
         </AppLayout>
     );

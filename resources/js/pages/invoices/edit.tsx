@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
 import type { InvoiceLineDraft, InvoiceTotalsPreview } from '@/types/finance';
@@ -172,7 +173,7 @@ export default function InvoicesEdit({ invoice, lines: initialLines }: Props) {
                             <Label htmlFor="invoice_notes">
                                 Notas internas
                             </Label>
-                            <textarea
+                            <Textarea
                                 id="invoice_notes"
                                 rows={3}
                                 className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"

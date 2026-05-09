@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { DocumentConfidentialityBadge } from '@/components/documents/DocumentConfidentialityBadge';
 import { DocumentMetadataPanel } from '@/components/documents/DocumentMetadataPanel';
 import { DocumentPreview } from '@/components/documents/DocumentPreview';
@@ -137,17 +138,14 @@ export default function DocumentShow({
         return crumbs;
     }, [document.case, document.id, document.title]);
 
-    const handleDelete = () => {
-        const confirmed = window.confirm(
-            `¿Eliminar el documento "${document.title}"? Esta acción quedará registrada en auditoría.`,
-        );
+    const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
-        if (!confirmed) {
-            return;
-        }
+    const handleDelete = () => setConfirmDeleteOpen(true);
 
+    const confirmDelete = () => {
         router.delete(`/documentos/${document.id}`, {
             preserveScroll: true,
+            onFinish: () => setConfirmDeleteOpen(false),
         });
     };
 
@@ -378,6 +376,16 @@ export default function DocumentShow({
                     currentVersion={document.current_version}
                 />
             )}
+
+            <ConfirmDialog
+                open={confirmDeleteOpen}
+                onOpenChange={setConfirmDeleteOpen}
+                title="Eliminar documento"
+                description={`Vas a eliminar el documento "${document.title}". La acción quedará registrada en auditoría.`}
+                confirmLabel="Eliminar"
+                variant="destructive"
+                onConfirm={confirmDelete}
+            />
         </AppLayout>
     );
 }

@@ -6,6 +6,7 @@ import { CasePriorityBadge } from '@/components/cases/CasePriorityBadge';
 import { CaseStatusBadge } from '@/components/cases/CaseStatusBadge';
 import { ConfidentialityBadge } from '@/components/cases/ConfidentialityBadge';
 import Heading from '@/components/heading';
+import { PaginationLinks } from '@/components/pagination-links';
 import { PermissionGate } from '@/components/permission-gate';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -344,35 +345,7 @@ export default function CasesIndex({ cases, filters, options }: Props) {
                             Mostrando {cases.meta.from ?? 0}–
                             {cases.meta.to ?? 0} de {cases.meta.total}
                         </p>
-                        <div className="flex flex-wrap items-center gap-1">
-                            {cases.links.map((link, i) => (
-                                <Button
-                                    key={i}
-                                    variant={
-                                        link.active ? 'default' : 'outline'
-                                    }
-                                    size="sm"
-                                    disabled={!link.url}
-                                    asChild={Boolean(link.url)}
-                                >
-                                    {link.url ? (
-                                        <Link href={link.url} preserveScroll>
-                                            <span
-                                                dangerouslySetInnerHTML={{
-                                                    __html: link.label,
-                                                }}
-                                            />
-                                        </Link>
-                                    ) : (
-                                        <span
-                                            dangerouslySetInnerHTML={{
-                                                __html: link.label,
-                                            }}
-                                        />
-                                    )}
-                                </Button>
-                            ))}
-                        </div>
+                        <PaginationLinks links={cases.links} />
                     </div>
                 )}
             </div>

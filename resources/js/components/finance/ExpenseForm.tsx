@@ -22,6 +22,7 @@ import {
     SheetTitle,
 } from '@/components/ui/sheet';
 import { Spinner } from '@/components/ui/spinner';
+import { Textarea } from '@/components/ui/textarea';
 import type { EnumOption } from '@/types/clients';
 
 type Props = {
@@ -197,7 +198,7 @@ export function ExpenseForm({
 
                     <div className="grid gap-2">
                         <Label htmlFor="expense_notes">Notas</Label>
-                        <textarea
+                        <Textarea
                             id="expense_notes"
                             rows={3}
                             className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
