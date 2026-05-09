@@ -201,6 +201,33 @@
         @apply bg-background text-foreground;
     }
 
+    /* Easing tokens — natural deceleration, sin bounce.
+       Conservadores; alineados con el tono jurídico-tradicional. */
+    :root {
+        --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+        --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+        --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Reveal sutil para entradas de sección.
+       8 px de translateY + fade. 350 ms a quart-ease.
+       `animation-fill-mode: backwards` mantiene el estado "antes"
+       durante el delay para evitar un flash de contenido. */
+    @keyframes reveal-rise {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    .reveal-rise {
+        animation: reveal-rise 350ms var(--ease-out-quart) backwards;
+    }
+
     /* Hardening: respeta `prefers-reduced-motion`.
        Para usuarios con sensibilidad vestibular o que han desactivado
        animaciones en el SO, eliminamos transiciones / animaciones que

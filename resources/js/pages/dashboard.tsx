@@ -3,6 +3,7 @@ import { AlertCircle } from 'lucide-react';
 
 import { CasesPerMonthChart } from '@/components/Dashboard/CasesPerMonthChart';
 import { InvoicedVsCollectedChart } from '@/components/Dashboard/InvoicedVsCollectedChart';
+import { Reveal } from '@/components/reveal';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -127,7 +128,7 @@ export default function Dashboard({
             <Head title="Dashboard" />
             <div className="flex h-full flex-1 flex-col gap-10 p-3 lg:p-8">
                 {/* Lead editorial — sin hero metric template */}
-                <section className="space-y-4">
+                <Reveal as="section" delay={0} className="space-y-4">
                     <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
                         Panel del despacho
                     </p>
@@ -174,10 +175,14 @@ export default function Dashboard({
                                 .join(' · ')}
                         />
                     </dl>
-                </section>
+                </Reveal>
 
                 {/* Charts — sin Card chrome ni iconos */}
-                <section className="grid gap-10 lg:grid-cols-2">
+                <Reveal
+                    as="section"
+                    delay={80}
+                    className="grid gap-10 lg:grid-cols-2"
+                >
                     <ChartBlock
                         title="Aperturas mensuales"
                         meta="Últimos 6 meses"
@@ -203,10 +208,14 @@ export default function Dashboard({
                             )}
                         </ChartBlock>
                     )}
-                </section>
+                </Reveal>
 
                 {/* Tablas críticas: agenda + tareas */}
-                <section className="grid gap-10 lg:grid-cols-2">
+                <Reveal
+                    as="section"
+                    delay={160}
+                    className="grid gap-10 lg:grid-cols-2"
+                >
                     <ListBlock
                         title="Próximas vistas"
                         meta="14 días"
@@ -318,10 +327,14 @@ export default function Dashboard({
                             </TableBody>
                         </Table>
                     </ListBlock>
-                </section>
+                </Reveal>
 
                 {/* Finanzas + Actividad reciente */}
-                <section className="grid gap-10 lg:grid-cols-3">
+                <Reveal
+                    as="section"
+                    delay={240}
+                    className="grid gap-10 lg:grid-cols-3"
+                >
                     {permissions.canViewFinance && pending_provisions && (
                         <ListBlock
                             title="Provisiones pendientes"
@@ -470,7 +483,7 @@ export default function Dashboard({
                             </ul>
                         )}
                     </ListBlock>
-                </section>
+                </Reveal>
 
                 {!permissions.canViewAll && (
                     <p className="flex items-center gap-2 text-xs text-muted-foreground">
