@@ -108,7 +108,7 @@ export function TasksDataTable({ tasks, canComplete }: Props) {
                 return (
                     <Link
                         href={`/expedientes/${row.original.case.id}`}
-                        className="font-mono text-xs text-primary underline-offset-4 hover:underline"
+                        className="font-mono text-sm text-primary underline-offset-4 hover:underline"
                     >
                         {row.original.case.number}
                     </Link>

@@ -169,7 +169,7 @@ export default function FinanceIndex({
                                     <TableBody>
                                         {latestInvoices.map((i) => (
                                             <TableRow key={i.id}>
-                                                <TableCell className="font-mono text-xs">
+                                                <TableCell className="font-mono text-sm">
                                                     <Link
                                                         href={`/facturas/${i.id}`}
                                                         className="text-primary underline-offset-4 hover:underline"
@@ -227,7 +227,7 @@ export default function FinanceIndex({
                                                 <TableCell>
                                                     {p.client_name ?? '—'}
                                                 </TableCell>
-                                                <TableCell className="font-mono text-xs">
+                                                <TableCell className="font-mono text-sm">
                                                     {p.case_number ?? '—'}
                                                 </TableCell>
                                                 <TableCell className="text-right">
@@ -268,7 +268,7 @@ export default function FinanceIndex({
                                             <TableCell>
                                                 {p.client_name ?? '—'}
                                             </TableCell>
-                                            <TableCell className="font-mono text-xs">
+                                            <TableCell className="font-mono text-sm">
                                                 {p.case_number ?? '—'}
                                             </TableCell>
                                             <TableCell>

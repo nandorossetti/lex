@@ -98,7 +98,7 @@ export function CasePartiesTable({
                                                 {party.document_type?.toUpperCase() ??
                                                     '—'}
                                             </Badge>
-                                            <span className="font-mono text-xs">
+                                            <span className="font-mono text-sm">
                                                 {party.document_number}
                                             </span>
                                         </span>

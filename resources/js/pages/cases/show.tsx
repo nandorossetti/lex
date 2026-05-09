@@ -424,7 +424,7 @@ export default function CasesShow({
                                                 </p>
                                                 {(p.procedure_number ||
                                                     p.autos_number) && (
-                                                    <p className="mt-1 font-mono text-xs">
+                                                    <p className="mt-1 font-mono text-sm">
                                                         {p.procedure_number &&
                                                             `Proc. ${p.procedure_number}`}
                                                         {p.procedure_number &&
@@ -968,13 +968,13 @@ function CaseHistoryTab({
                     className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm"
                 >
                     <div className="min-w-0 flex-1">
-                        <p className="font-mono text-xs">{e.action}</p>
+                        <p className="font-mono text-sm">{e.action}</p>
                         <p className="text-xs text-muted-foreground">
                             {e.user?.name ?? 'Sistema'}
                             {e.ip_address ? ` · ${e.ip_address}` : ''}
                         </p>
                     </div>
-                    <span className="font-mono text-xs whitespace-nowrap text-muted-foreground">
+                    <span className="font-mono text-sm whitespace-nowrap text-muted-foreground">
                         {formatDateTime(e.created_at)}
                     </span>
                 </li>

@@ -174,7 +174,7 @@ export default function AuditIndex({ logs, action_labels, filters }: Props) {
                                     <TableCell>
                                         <Badge
                                             variant="outline"
-                                            className="font-mono text-xs"
+                                            className="font-mono text-sm"
                                         >
                                             {action_labels[log.action] ??
                                                 log.action}

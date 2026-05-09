@@ -270,7 +270,7 @@ export default function ClientsIndex({ clients, filters, options }: Props) {
                                                     {client.document_type?.toUpperCase() ??
                                                         '—'}
                                                 </Badge>
-                                                <span className="font-mono text-xs">
+                                                <span className="font-mono text-sm">
                                                     {client.document_number}
                                                 </span>
                                             </span>

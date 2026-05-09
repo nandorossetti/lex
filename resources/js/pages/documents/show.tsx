@@ -264,13 +264,13 @@ export default function DocumentShow({
                                     {bytesToHuman(document.size_bytes)}
                                 </Field>
                                 <Field label="Mime">
-                                    <span className="font-mono text-xs">
+                                    <span className="font-mono text-sm">
                                         {document.mime_type}
                                     </span>
                                 </Field>
                                 <Field label="Checksum">
                                     <span
-                                        className="font-mono text-xs"
+                                        className="font-mono text-sm"
                                         title={document.checksum ?? ''}
                                     >
                                         {truncateChecksum(document.checksum)}
@@ -297,7 +297,7 @@ export default function DocumentShow({
                                     <Field label="Expediente">
                                         <Link
                                             href={`/expedientes/${document.case.id}`}
-                                            className="font-mono text-xs hover:underline"
+                                            className="font-mono text-sm hover:underline"
                                         >
                                             {document.case.number}
                                             {document.case.title

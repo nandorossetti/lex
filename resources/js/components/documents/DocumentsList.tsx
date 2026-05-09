@@ -223,7 +223,7 @@ export function DocumentsList({
                                             )}
                                         </span>
                                     </TableCell>
-                                    <TableCell className="font-mono text-xs">
+                                    <TableCell className="font-mono text-sm">
                                         v{doc.current_version}
                                     </TableCell>
                                     <TableCell>

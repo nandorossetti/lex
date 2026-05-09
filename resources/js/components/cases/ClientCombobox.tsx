@@ -230,7 +230,7 @@ export function ClientCombobox({
                                                     {result.display_name}
                                                 </span>
                                                 {result.document_number_redacted && (
-                                                    <span className="font-mono text-xs text-muted-foreground">
+                                                    <span className="font-mono text-sm text-muted-foreground">
                                                         {
                                                             result.document_number_redacted
                                                         }

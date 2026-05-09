@@ -244,7 +244,7 @@ export default function CasesIndex({ cases, filters, options }: Props) {
                             )}
                             {cases.data.map((row) => (
                                 <TableRow key={row.id}>
-                                    <TableCell className="font-mono text-xs">
+                                    <TableCell className="font-mono text-sm">
                                         <Link
                                             href={`/expedientes/${row.id}`}
                                             className="hover:underline"

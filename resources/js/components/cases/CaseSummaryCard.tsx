@@ -30,7 +30,7 @@ export function CaseSummaryCard({ legalCase, legalAreaLabel }: Props) {
             <CardContent className="grid gap-4 pt-6 md:grid-cols-[1.4fr_1fr_1fr]">
                 {/* Identidad y badges */}
                 <div className="space-y-2">
-                    <p className="font-mono text-xs text-muted-foreground uppercase">
+                    <p className="font-mono text-sm text-muted-foreground uppercase">
                         {legalCase.number}
                         {legalCase.legacy_number && (
                             <span className="ml-2 inline-flex items-center rounded bg-muted px-1.5 py-0.5 text-[10px]">

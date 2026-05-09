@@ -424,7 +424,7 @@ export default function Dashboard({
                                         >
                                             {d.title}
                                         </Link>
-                                        <span className="font-mono text-xs whitespace-nowrap text-muted-foreground">
+                                        <span className="font-mono text-sm whitespace-nowrap text-muted-foreground">
                                             {d.case?.number ?? ''}
                                         </span>
                                     </li>
@@ -453,7 +453,7 @@ export default function Dashboard({
                                         <span className="truncate">
                                             {c.subject ?? '(sin asunto)'}
                                         </span>
-                                        <span className="font-mono text-xs whitespace-nowrap text-muted-foreground">
+                                        <span className="font-mono text-sm whitespace-nowrap text-muted-foreground">
                                             {c.case?.number ?? ''}
                                         </span>
                                     </li>

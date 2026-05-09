@@ -200,7 +200,7 @@ export default function InvoicesIndex({
                                         <TableCell>
                                             {row.client?.display_name ?? '—'}
                                         </TableCell>
-                                        <TableCell className="font-mono text-xs">
+                                        <TableCell className="font-mono text-sm">
                                             {row.case ? (
                                                 <Link
                                                     href={`/expedientes/${row.case.id}`}

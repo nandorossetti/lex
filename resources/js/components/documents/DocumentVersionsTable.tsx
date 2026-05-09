@@ -108,7 +108,7 @@ export function DocumentVersionsTable({ versions, currentVersion }: Props) {
                                 <TableCell className="text-sm text-muted-foreground">
                                     {bytesToHuman(version.size_bytes)}
                                 </TableCell>
-                                <TableCell className="font-mono text-xs text-muted-foreground">
+                                <TableCell className="font-mono text-sm text-muted-foreground">
                                     {version.mime_type}
                                 </TableCell>
                                 <TableCell className="text-sm">

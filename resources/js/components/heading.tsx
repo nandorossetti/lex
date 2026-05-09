@@ -7,8 +7,10 @@ export default function Heading({
     description?: string;
     variant?: 'default' | 'small';
 }) {
+    // El wrapper de página gestiona el espacio (`flex-col gap-N`); el Heading
+    // sólo aporta el espacio interno entre título y descripción.
     return (
-        <header className={variant === 'small' ? '' : 'mb-8 space-y-0.5'}>
+        <header className={variant === 'small' ? '' : 'space-y-1'}>
             <h2
                 className={
                     variant === 'small'
@@ -19,7 +21,9 @@ export default function Heading({
                 {title}
             </h2>
             {description && (
-                <p className="text-sm text-muted-foreground">{description}</p>
+                <p className="max-w-2xl text-sm text-muted-foreground">
+                    {description}
+                </p>
             )}
         </header>
     );

@@ -198,7 +198,7 @@ function SummaryCard({ client }: { client: ClientResource }) {
                             <Badge variant="outline">
                                 {client.document_type?.toUpperCase() ?? '—'}
                             </Badge>
-                            <span className="font-mono text-xs">
+                            <span className="font-mono text-sm">
                                 {client.document_number}
                             </span>
                         </span>

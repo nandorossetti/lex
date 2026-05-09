@@ -226,7 +226,7 @@ export function CaseBalanceTable({
                         <TableBody>
                             {invoices.map((i) => (
                                 <TableRow key={i.id}>
-                                    <TableCell className="font-mono text-xs">
+                                    <TableCell className="font-mono text-sm">
                                         {i.invoice_number ?? 'Sin emitir'}
                                     </TableCell>
                                     <TableCell>

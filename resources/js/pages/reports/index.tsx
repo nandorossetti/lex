@@ -503,7 +503,7 @@ export default function ReportsIndex({
                                                 {reports.stale_cases.map(
                                                     (c) => (
                                                         <TableRow key={c.id}>
-                                                            <TableCell className="font-mono text-xs">
+                                                            <TableCell className="font-mono text-sm">
                                                                 <Link
                                                                     href={`/expedientes/${c.id}`}
                                                                     className="hover:underline"
@@ -578,7 +578,7 @@ export default function ReportsIndex({
                                                             <TableCell className="max-w-[280px] truncate">
                                                                 {e.title}
                                                             </TableCell>
-                                                            <TableCell className="font-mono text-xs">
+                                                            <TableCell className="font-mono text-sm">
                                                                 {e.case ? (
                                                                     <Link
                                                                         href={`/expedientes/${e.case.id}`}
@@ -809,7 +809,7 @@ export default function ReportsIndex({
                                                                                     true,
                                                                                 )}
                                                                             </TableCell>
-                                                                            <TableCell className="font-mono text-xs">
+                                                                            <TableCell className="font-mono text-sm">
                                                                                 {p.case ? (
                                                                                     <Link
                                                                                         href={`/expedientes/${p.case.id}`}
@@ -1167,7 +1167,7 @@ function TaskTable({
                             {t.title}
                         </TableCell>
                         <TableCell>{t.assignee?.name ?? '—'}</TableCell>
-                        <TableCell className="font-mono text-xs">
+                        <TableCell className="font-mono text-sm">
                             {t.case ? (
                                 <Link
                                     href={`/expedientes/${t.case.id}`}

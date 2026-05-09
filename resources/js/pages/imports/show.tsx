@@ -134,7 +134,7 @@ export default function ImportShow({ import: imp, rows }: Props) {
 
                                     return (
                                         <TableRow key={row.id}>
-                                            <TableCell className="font-mono text-xs tabular-nums">
+                                            <TableCell className="font-mono text-sm tabular-nums">
                                                 {row.row_number}
                                             </TableCell>
                                             <TableCell>
@@ -146,7 +146,7 @@ export default function ImportShow({ import: imp, rows }: Props) {
                                                 {raw.nombre} {raw.apellidos}{' '}
                                                 {raw.cliente}
                                             </TableCell>
-                                            <TableCell className="font-mono text-xs">
+                                            <TableCell className="font-mono text-sm">
                                                 {raw.dni_nif}
                                             </TableCell>
                                             <TableCell className="max-w-[32ch] truncate text-xs text-warning">
@@ -216,7 +216,7 @@ export default function ImportShow({ import: imp, rows }: Props) {
                             <TableBody>
                                 {errorRows.map((row) => (
                                     <TableRow key={row.id}>
-                                        <TableCell className="font-mono text-xs tabular-nums">
+                                        <TableCell className="font-mono text-sm tabular-nums">
                                             {row.row_number}
                                         </TableCell>
                                         <TableCell className="text-xs">
