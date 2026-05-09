@@ -192,7 +192,7 @@ export function CasePartyForm({
                     <div className="grid gap-2">
                         <Label htmlFor="party_type">
                             Rol
-                            <span className="ml-1 text-red-600">*</span>
+                            <span className="ml-1 text-destructive">*</span>
                         </Label>
                         <Select
                             value={form.data.party_type || undefined}
@@ -241,7 +241,7 @@ export function CasePartyForm({
                         <div className="grid gap-2">
                             <Label htmlFor="party_name">
                                 Nombre / Razón social
-                                <span className="ml-1 text-red-600">*</span>
+                                <span className="ml-1 text-destructive">*</span>
                             </Label>
                             <Input
                                 id="party_name"

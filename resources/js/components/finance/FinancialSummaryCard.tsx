@@ -58,11 +58,11 @@ function Field({
 }) {
     const toneClass =
         tone === 'positive'
-            ? 'text-emerald-700 dark:text-emerald-400'
+            ? 'text-success  '
             : tone === 'negative'
-              ? 'text-red-700 dark:text-red-400'
+              ? 'text-destructive  '
               : tone === 'warning'
-                ? 'text-amber-700 dark:text-amber-400'
+                ? 'text-warning  '
                 : '';
 
     return (

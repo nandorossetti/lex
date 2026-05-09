@@ -17,10 +17,8 @@ const LABEL_BY_DIRECTION: Record<CommunicationDirection, string> = {
 };
 
 const CLASS_BY_DIRECTION: Record<CommunicationDirection, string> = {
-    entrante:
-        'border-emerald-500/40 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100',
-    saliente:
-        'border-blue-500/40 bg-blue-50 text-blue-900 dark:bg-blue-950/40 dark:text-blue-100',
+    entrante: 'border-success/40 bg-success/10 text-success   ',
+    saliente: 'border-info/40 bg-info/10 text-info   ',
     interna: 'border-input bg-muted text-muted-foreground',
 };
 

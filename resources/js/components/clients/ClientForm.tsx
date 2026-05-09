@@ -253,7 +253,9 @@ export function ClientForm({
                             <div className="grid gap-2">
                                 <Label htmlFor="name">
                                     Nombre
-                                    <span className="ml-1 text-red-600">*</span>
+                                    <span className="ml-1 text-destructive">
+                                        *
+                                    </span>
                                 </Label>
                                 <Input
                                     id="name"
@@ -269,7 +271,9 @@ export function ClientForm({
                             <div className="grid gap-2">
                                 <Label htmlFor="surname">
                                     Apellidos
-                                    <span className="ml-1 text-red-600">*</span>
+                                    <span className="ml-1 text-destructive">
+                                        *
+                                    </span>
                                 </Label>
                                 <Input
                                     id="surname"
@@ -352,7 +356,7 @@ export function ClientForm({
                         <div className="grid gap-2 md:col-span-2">
                             <Label htmlFor="business_name">
                                 Razón social
-                                <span className="ml-1 text-red-600">*</span>
+                                <span className="ml-1 text-destructive">*</span>
                             </Label>
                             <Input
                                 id="business_name"

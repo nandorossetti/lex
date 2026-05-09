@@ -419,9 +419,7 @@ export function ProceedingForm({
                     </div>
 
                     {dateError && (
-                        <p className="text-sm text-red-600 dark:text-red-400">
-                            {dateError}
-                        </p>
+                        <p className="text-sm text-destructive">{dateError}</p>
                     )}
 
                     <div className="grid grid-cols-2 gap-3">

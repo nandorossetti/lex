@@ -175,8 +175,8 @@ export function ClientDuplicateWarning({
             )}
 
             {similar.length > 0 && (
-                <Alert className="border-amber-500/40 bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
-                    <AlertTriangle className="text-amber-600 dark:text-amber-400" />
+                <Alert className="border-warning/40 bg-warning/10 text-warning">
+                    <AlertTriangle className="text-warning" />
                     <AlertTitle>Posibles duplicados</AlertTitle>
                     <AlertDescription>
                         <p className="mb-1">
@@ -192,7 +192,7 @@ export function ClientDuplicateWarning({
                                     >
                                         {s.display_name}
                                     </Link>
-                                    <span className="ml-2 text-xs text-amber-800/80 dark:text-amber-200/80">
+                                    <span className="ml-2 text-xs text-warning/80">
                                         {s.reason} · score{' '}
                                         {(s.score * 100).toFixed(0)}%
                                     </span>

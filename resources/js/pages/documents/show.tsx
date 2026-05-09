@@ -211,7 +211,7 @@ export default function DocumentShow({
                             <Button
                                 variant="outline"
                                 onClick={handleDelete}
-                                className="text-red-600 hover:text-red-700"
+                                className="text-destructive hover:text-destructive"
                             >
                                 <Trash2 className="mr-2 h-4 w-4" />
                                 Eliminar

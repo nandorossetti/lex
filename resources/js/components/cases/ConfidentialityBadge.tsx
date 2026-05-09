@@ -13,10 +13,9 @@ const LEVEL_LABELS: Record<ConfidentialityLevel, string> = {
 const LEVEL_CLASSES: Record<ConfidentialityLevel, string> = {
     normal: 'border-transparent bg-muted text-muted-foreground',
     confidencial: 'border-transparent bg-secondary text-secondary-foreground',
-    muy_confidencial:
-        'border-amber-500/40 bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100',
+    muy_confidencial: 'border-warning/40 bg-warning/10 text-warning   ',
     especialmente_protegido:
-        'border-transparent bg-destructive text-white dark:bg-destructive/80',
+        'border-transparent bg-destructive text-background dark:bg-destructive/80',
 };
 
 type Props = {

@@ -48,8 +48,7 @@ const STATUS_CLASSES: Record<CaseStatus, string> = {
     archivado: 'border-transparent bg-muted text-muted-foreground',
 
     // Atención requerida (warning ámbar)
-    pendiente_documentacion:
-        'border-amber-500/40 bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100',
+    pendiente_documentacion: 'border-warning/40 bg-warning/10 text-warning   ',
 };
 
 type Props = {

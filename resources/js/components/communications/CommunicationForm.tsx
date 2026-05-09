@@ -192,7 +192,7 @@ export function CommunicationForm({
                 >
                     <div className="grid gap-2">
                         <Label htmlFor="com-type">
-                            Tipo<span className="ml-1 text-red-600">*</span>
+                            Tipo<span className="ml-1 text-destructive">*</span>
                         </Label>
                         <Select
                             value={form.data.type}
@@ -220,7 +220,7 @@ export function CommunicationForm({
                     <div className="grid gap-2">
                         <Label htmlFor="com-direction">
                             Dirección
-                            <span className="ml-1 text-red-600">*</span>
+                            <span className="ml-1 text-destructive">*</span>
                         </Label>
                         <Select
                             value={form.data.direction}
@@ -251,7 +251,7 @@ export function CommunicationForm({
                     <div className="grid gap-2">
                         <Label htmlFor="com-occurred-at">
                             Fecha y hora
-                            <span className="ml-1 text-red-600">*</span>
+                            <span className="ml-1 text-destructive">*</span>
                         </Label>
                         <Input
                             id="com-occurred-at"

@@ -72,7 +72,7 @@ export function InvoiceLinesEditor({ lines, onChange, errors }: Props) {
                                 maxLength={500}
                             />
                             {errors?.[`lines.${i}.description`] && (
-                                <p className="text-xs text-red-600">
+                                <p className="text-xs text-destructive">
                                     {errors[`lines.${i}.description`]}
                                 </p>
                             )}

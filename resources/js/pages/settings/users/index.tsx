@@ -141,7 +141,7 @@ export default function UsersIndex({
                                     </TableCell>
                                     <TableCell>
                                         {user.is_active ? (
-                                            <span className="text-sm text-green-600">
+                                            <span className="text-sm text-success">
                                                 Activo
                                             </span>
                                         ) : (

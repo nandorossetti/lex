@@ -77,9 +77,7 @@ export function TasksDataTable({ tasks, canComplete }: Props) {
                     <span
                         className={cn(
                             'text-sm whitespace-nowrap',
-                            overdue
-                                ? 'font-medium text-red-700 dark:text-red-400'
-                                : '',
+                            overdue ? 'font-medium text-destructive' : '',
                         )}
                     >
                         {formatDate(row.original.due_at)}

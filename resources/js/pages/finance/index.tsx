@@ -111,7 +111,7 @@ export default function FinanceIndex({
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <p className="text-2xl font-semibold text-emerald-700 dark:text-emerald-400">
+                            <p className="text-2xl font-semibold text-success">
                                 <MoneyAmount
                                     value={metrics.total_cobrado_ytd}
                                 />
@@ -139,7 +139,7 @@ export default function FinanceIndex({
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <p className="text-2xl font-semibold text-amber-700 dark:text-amber-400">
+                            <p className="text-2xl font-semibold text-warning">
                                 <MoneyAmount value={metrics.total_pendiente} />
                             </p>
                         </CardContent>

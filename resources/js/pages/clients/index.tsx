@@ -343,7 +343,7 @@ export default function ClientsIndex({ clients, filters, options }: Props) {
                                                     }
                                                     aria-label={`Eliminar ${client.display_name}`}
                                                 >
-                                                    <Trash2 className="h-4 w-4 text-red-600" />
+                                                    <Trash2 className="h-4 w-4 text-destructive" />
                                                 </Button>
                                             </PermissionGate>
                                         </div>

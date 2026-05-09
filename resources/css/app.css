@@ -88,28 +88,28 @@
 :root {
     /* — Surfaces (60 %) ------------------------------------------------ */
     --background: oklch(0.99 0.003 250);
-    --foreground: oklch(0.18 0.020 250);
+    --foreground: oklch(0.18 0.02 250);
     --card: oklch(1 0 0);
-    --card-foreground: oklch(0.18 0.020 250);
+    --card-foreground: oklch(0.18 0.02 250);
     --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.18 0.020 250);
+    --popover-foreground: oklch(0.18 0.02 250);
     --muted: oklch(0.96 0.008 250);
     --muted-foreground: oklch(0.48 0.025 250);
     --accent: oklch(0.94 0.014 250);
-    --accent-foreground: oklch(0.22 0.040 250);
-    --border: oklch(0.90 0.015 250);
+    --accent-foreground: oklch(0.22 0.04 250);
+    --border: oklch(0.9 0.015 250);
     --input: oklch(0.92 0.012 250);
 
     /* — Brand primary (30 %) navy clásico ------------------------------ */
-    --primary: oklch(0.32 0.10 250);
+    --primary: oklch(0.32 0.1 250);
     --primary-foreground: oklch(0.98 0.005 250);
-    --secondary: oklch(0.95 0.010 250);
+    --secondary: oklch(0.95 0.01 250);
     --secondary-foreground: oklch(0.25 0.05 250);
 
     /* — Semantic ------------------------------------------------------- */
-    --destructive: oklch(0.50 0.18 25);
+    --destructive: oklch(0.5 0.18 25);
     --destructive-foreground: oklch(0.98 0.005 25);
-    --success: oklch(0.50 0.12 150);
+    --success: oklch(0.5 0.12 150);
     --success-foreground: oklch(0.98 0.005 150);
     --warning: oklch(0.62 0.13 70);
     --warning-foreground: oklch(0.18 0.05 70);
@@ -123,8 +123,8 @@
 
     /* — Sidebar (gris azulado tinted) --------------------------------- */
     --sidebar: oklch(0.96 0.012 250);
-    --sidebar-foreground: oklch(0.20 0.025 250);
-    --sidebar-primary: oklch(0.32 0.10 250);
+    --sidebar-foreground: oklch(0.2 0.025 250);
+    --sidebar-primary: oklch(0.32 0.1 250);
     --sidebar-primary-foreground: oklch(0.98 0.005 250);
     --sidebar-accent: oklch(0.92 0.022 250);
     --sidebar-accent-foreground: oklch(0.25 0.05 250);
@@ -135,58 +135,58 @@
        Aptos para dataviz cualitativo (categórico). El primer color es
        el de marca, los siguientes orbitan complementarios suaves.     */
     --chart-1: oklch(0.45 0.13 250); /* navy medio */
-    --chart-2: oklch(0.60 0.12 220); /* azul cyan-leve */
+    --chart-2: oklch(0.6 0.12 220); /* azul cyan-leve */
     --chart-3: oklch(0.55 0.11 150); /* oliva */
     --chart-4: oklch(0.65 0.13 70); /* ámbar */
-    --chart-5: oklch(0.50 0.13 20); /* burdeos */
+    --chart-5: oklch(0.5 0.13 20); /* burdeos */
 }
 
 .dark {
     /* — Surfaces ------------------------------------------------------- */
-    --background: oklch(0.18 0.020 250);
+    --background: oklch(0.18 0.02 250);
     --foreground: oklch(0.97 0.005 250);
     --card: oklch(0.21 0.025 250);
     --card-foreground: oklch(0.97 0.005 250);
-    --popover: oklch(0.20 0.025 250);
+    --popover: oklch(0.2 0.025 250);
     --popover-foreground: oklch(0.97 0.005 250);
     --muted: oklch(0.27 0.025 250);
-    --muted-foreground: oklch(0.72 0.020 250);
-    --accent: oklch(0.30 0.035 250);
+    --muted-foreground: oklch(0.72 0.02 250);
+    --accent: oklch(0.3 0.035 250);
     --accent-foreground: oklch(0.97 0.005 250);
-    --border: oklch(0.30 0.025 250);
+    --border: oklch(0.3 0.025 250);
     --input: oklch(0.27 0.025 250);
 
     /* — Brand primary -------------------------------------------------- */
     --primary: oklch(0.75 0.13 240);
     --primary-foreground: oklch(0.18 0.025 250);
-    --secondary: oklch(0.30 0.025 250);
+    --secondary: oklch(0.3 0.025 250);
     --secondary-foreground: oklch(0.97 0.005 250);
 
     /* — Semantic ------------------------------------------------------- */
     --destructive: oklch(0.65 0.18 25);
     --destructive-foreground: oklch(0.98 0.005 25);
-    --success: oklch(0.70 0.13 150);
+    --success: oklch(0.7 0.13 150);
     --success-foreground: oklch(0.18 0.025 150);
     --warning: oklch(0.78 0.14 70);
     --warning-foreground: oklch(0.18 0.05 70);
-    --info: oklch(0.70 0.13 240);
+    --info: oklch(0.7 0.13 240);
     --info-foreground: oklch(0.18 0.025 240);
 
     --ring: oklch(0.65 0.12 250);
 
     /* — Sidebar -------------------------------------------------------- */
     --sidebar: oklch(0.21 0.025 250);
-    --sidebar-foreground: oklch(0.95 0.010 250);
+    --sidebar-foreground: oklch(0.95 0.01 250);
     --sidebar-primary: oklch(0.75 0.13 240);
     --sidebar-primary-foreground: oklch(0.18 0.025 250);
     --sidebar-accent: oklch(0.32 0.035 250);
     --sidebar-accent-foreground: oklch(0.97 0.005 250);
-    --sidebar-border: oklch(0.30 0.025 250);
+    --sidebar-border: oklch(0.3 0.025 250);
     --sidebar-ring: oklch(0.65 0.12 250);
 
     /* — Charts (lightness más alta para contraste sobre dark bg) ------ */
     --chart-1: oklch(0.65 0.14 240);
-    --chart-2: oklch(0.70 0.13 200);
+    --chart-2: oklch(0.7 0.13 200);
     --chart-3: oklch(0.65 0.12 150);
     --chart-4: oklch(0.75 0.14 70);
     --chart-5: oklch(0.65 0.16 20);

@@ -106,7 +106,7 @@ export function ExpenseForm({
                     <div className="grid gap-2">
                         <Label htmlFor="expense_concept">
                             Concepto
-                            <span className="ml-1 text-red-600">*</span>
+                            <span className="ml-1 text-destructive">*</span>
                         </Label>
                         <Input
                             id="expense_concept"
@@ -124,7 +124,7 @@ export function ExpenseForm({
                         <div className="grid gap-2">
                             <Label htmlFor="expense_amount">
                                 Importe
-                                <span className="ml-1 text-red-600">*</span>
+                                <span className="ml-1 text-destructive">*</span>
                             </Label>
                             <Input
                                 id="expense_amount"
@@ -143,7 +143,7 @@ export function ExpenseForm({
                         <div className="grid gap-2">
                             <Label htmlFor="expense_date">
                                 Fecha
-                                <span className="ml-1 text-red-600">*</span>
+                                <span className="ml-1 text-destructive">*</span>
                             </Label>
                             <DatePicker
                                 id="expense_date"
@@ -161,7 +161,7 @@ export function ExpenseForm({
                     <div className="grid gap-2">
                         <Label htmlFor="expense_type">
                             Tipo
-                            <span className="ml-1 text-red-600">*</span>
+                            <span className="ml-1 text-destructive">*</span>
                         </Label>
                         <Select
                             value={form.data.expense_type}

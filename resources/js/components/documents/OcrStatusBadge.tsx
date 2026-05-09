@@ -29,8 +29,8 @@ const TOOLTIPS: Record<OcrStatus, string> = {
 const CLASSES: Record<OcrStatus, string> = {
     pending: 'border-input bg-background text-muted-foreground',
     processing: 'border-transparent bg-secondary text-secondary-foreground',
-    done: 'border-emerald-500/30 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100',
-    failed: 'border-transparent bg-destructive text-white dark:bg-destructive/80',
+    done: 'border-success/30 bg-success/10 text-success   ',
+    failed: 'border-transparent bg-destructive text-background dark:bg-destructive/80',
     skipped: 'border-input bg-muted text-muted-foreground',
 };
 

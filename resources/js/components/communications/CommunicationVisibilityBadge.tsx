@@ -18,10 +18,8 @@ const LABEL_BY_VIS: Record<CommunicationVisibility, string> = {
 
 const CLASS_BY_VIS: Record<CommunicationVisibility, string> = {
     interna: 'border-input bg-muted text-muted-foreground',
-    cliente:
-        'border-sky-500/40 bg-sky-50 text-sky-900 dark:bg-sky-950/40 dark:text-sky-100',
-    confidencial:
-        'border-red-500/40 bg-red-50 text-red-900 dark:bg-red-950/40 dark:text-red-100',
+    cliente: 'border-info/40 bg-info/10 text-info   ',
+    confidencial: 'border-destructive/40 bg-destructive/10 text-destructive   ',
 };
 
 type Props = {

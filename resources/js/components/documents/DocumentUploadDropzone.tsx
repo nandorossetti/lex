@@ -402,7 +402,7 @@ export function DocumentUploadDropzone({
                     <div className="grid gap-2">
                         <Label htmlFor="document_title">
                             Título
-                            <span className="ml-1 text-red-600">*</span>
+                            <span className="ml-1 text-destructive">*</span>
                         </Label>
                         <Input
                             id="document_title"

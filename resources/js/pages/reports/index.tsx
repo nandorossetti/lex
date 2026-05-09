@@ -306,12 +306,12 @@ export default function ReportsIndex({
                         value={reports.kpis.active_cases}
                     />
                     <KpiCard
-                        icon={<TrendingUp className="size-4 text-green-600" />}
+                        icon={<TrendingUp className="size-4 text-success" />}
                         label="Aperturas en rango"
                         value={reports.kpis.opened_in_range}
                     />
                     <KpiCard
-                        icon={<TrendingDown className="size-4 text-blue-600" />}
+                        icon={<TrendingDown className="size-4 text-info" />}
                         label="Cierres en rango"
                         value={reports.kpis.closed_in_range}
                     />
@@ -326,7 +326,7 @@ export default function ReportsIndex({
                         }
                     />
                     <KpiCard
-                        icon={<Hourglass className="size-4 text-amber-600" />}
+                        icon={<Hourglass className="size-4 text-warning" />}
                         label="Plazos próximos (7d)"
                         value={reports.kpis.critical_deadlines_7d}
                         accent={
@@ -353,15 +353,13 @@ export default function ReportsIndex({
                 {canViewFinance && (
                     <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
                         <KpiCard
-                            icon={<Banknote className="size-4 text-blue-600" />}
+                            icon={<Banknote className="size-4 text-info" />}
                             label="Cartera pendiente cobro"
                             value={fmtMoney(reports.kpis.invoiced_open_total)}
                             description="Facturas emitidas no anuladas"
                         />
                         <KpiCard
-                            icon={
-                                <Banknote className="size-4 text-green-600" />
-                            }
+                            icon={<Banknote className="size-4 text-success" />}
                             label="Cobrado en rango"
                             value={fmtMoney(reports.kpis.collected_in_range)}
                             description={`${reports.kpis.collected_count_in_range ?? 0} pagos`}
@@ -377,7 +375,7 @@ export default function ReportsIndex({
                         <KpiCard
                             icon={
                                 netFlow !== null && netFlow >= 0 ? (
-                                    <TrendingUp className="size-4 text-green-600" />
+                                    <TrendingUp className="size-4 text-success" />
                                 ) : (
                                     <TrendingDown className="size-4 text-destructive" />
                                 )
@@ -484,7 +482,7 @@ export default function ReportsIndex({
                             <Card>
                                 <CardHeader>
                                     <CardTitle className="text-base">
-                                        <AlertTriangle className="mr-1 inline size-4 text-amber-600" />
+                                        <AlertTriangle className="mr-1 inline size-4 text-warning" />
                                         Expedientes sin movimiento
                                     </CardTitle>
                                     <CardDescription>
@@ -602,7 +600,7 @@ export default function ReportsIndex({
                             <Card>
                                 <CardHeader>
                                     <CardTitle className="text-base">
-                                        <Hourglass className="mr-1 inline size-4 text-amber-600" />
+                                        <Hourglass className="mr-1 inline size-4 text-warning" />
                                         Plazos críticos (15 días)
                                     </CardTitle>
                                 </CardHeader>
@@ -853,7 +851,7 @@ function KpiCard({
         accent === 'danger'
             ? 'border-destructive/40'
             : accent === 'attention'
-              ? 'border-amber-400/50'
+              ? 'border-warning/50'
               : '';
 
     return (

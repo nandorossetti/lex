@@ -123,13 +123,13 @@ export function DocumentMetadataPanel({
     }
 
     return (
-        <Card className="border-amber-200 bg-amber-50/40 dark:border-amber-900/40 dark:bg-amber-950/20">
+        <Card className="border-warning bg-warning/40">
             <CardHeader className="space-y-2">
                 <CardTitle className="flex items-center gap-2 text-base">
-                    <Sparkles className="size-4 text-amber-600" aria-hidden />
+                    <Sparkles className="size-4 text-warning" aria-hidden />
                     Sugerencias del analyzer
                 </CardTitle>
-                <p className="text-xs text-amber-900 dark:text-amber-100">
+                <p className="text-xs text-warning">
                     Sugerencias generadas por IA. Verifícalas antes de actuar.
                 </p>
             </CardHeader>

@@ -39,7 +39,7 @@ export function LegalAreaSelect({
         <div className="grid gap-2">
             <Label htmlFor={id}>
                 {label}
-                {required && <span className="ml-1 text-red-600">*</span>}
+                {required && <span className="ml-1 text-destructive">*</span>}
             </Label>
             <Select
                 value={value || undefined}

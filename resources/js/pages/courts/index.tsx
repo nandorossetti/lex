@@ -442,7 +442,7 @@ function CourtFormSheet({
                     <div className="grid gap-2">
                         <Label htmlFor="court_name">
                             Nombre
-                            <span className="ml-1 text-red-600">*</span>
+                            <span className="ml-1 text-destructive">*</span>
                         </Label>
                         <Input
                             id="court_name"
@@ -460,7 +460,7 @@ function CourtFormSheet({
                         <div className="grid gap-2">
                             <Label htmlFor="court_type">
                                 Tipo
-                                <span className="ml-1 text-red-600">*</span>
+                                <span className="ml-1 text-destructive">*</span>
                             </Label>
                             <Input
                                 id="court_type"
@@ -477,7 +477,7 @@ function CourtFormSheet({
                         <div className="grid gap-2">
                             <Label htmlFor="court_jurisdiction">
                                 Jurisdicción
-                                <span className="ml-1 text-red-600">*</span>
+                                <span className="ml-1 text-destructive">*</span>
                             </Label>
                             <Select
                                 value={form.data.jurisdiction || undefined}
@@ -514,7 +514,7 @@ function CourtFormSheet({
                         <div className="grid gap-2">
                             <Label htmlFor="court_city">
                                 Ciudad
-                                <span className="ml-1 text-red-600">*</span>
+                                <span className="ml-1 text-destructive">*</span>
                             </Label>
                             <Input
                                 id="court_city"

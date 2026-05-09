@@ -213,7 +213,7 @@ export function CaseForm({ mode, options, legalCase }: Props) {
                     <div className="grid gap-2 md:col-span-2">
                         <Label htmlFor="title">
                             Asunto / título
-                            <span className="ml-1 text-red-600">*</span>
+                            <span className="ml-1 text-destructive">*</span>
                         </Label>
                         <Input
                             id="title"
@@ -244,7 +244,7 @@ export function CaseForm({ mode, options, legalCase }: Props) {
                     <div className="grid gap-2">
                         <Label htmlFor="opened_at">
                             Fecha de apertura
-                            <span className="ml-1 text-red-600">*</span>
+                            <span className="ml-1 text-destructive">*</span>
                         </Label>
                         <DatePicker
                             id="opened_at"

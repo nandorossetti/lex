@@ -149,7 +149,7 @@ export default function ImportShow({ import: imp, rows }: Props) {
                                             <TableCell className="font-mono text-xs">
                                                 {raw.dni_nif}
                                             </TableCell>
-                                            <TableCell className="max-w-[32ch] truncate text-xs text-amber-700 dark:text-amber-400">
+                                            <TableCell className="max-w-[32ch] truncate text-xs text-warning">
                                                 {row.errors
                                                     ? Object.entries(row.errors)
                                                           .map(
@@ -225,7 +225,7 @@ export default function ImportShow({ import: imp, rows }: Props) {
                                                     ).map(([k, v]) => (
                                                         <li
                                                             key={k}
-                                                            className="text-amber-800 dark:text-amber-300"
+                                                            className="text-warning"
                                                         >
                                                             <span className="font-medium">
                                                                 {k}:
@@ -269,9 +269,9 @@ function Stat({
 }) {
     const toneClass =
         tone === 'success'
-            ? 'text-emerald-700 dark:text-emerald-400'
+            ? 'text-success  '
             : tone === 'danger'
-              ? 'text-red-700 dark:text-red-400'
+              ? 'text-destructive  '
               : tone === 'muted'
                 ? 'text-muted-foreground'
                 : '';

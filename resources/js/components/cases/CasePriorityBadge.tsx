@@ -13,7 +13,7 @@ const PRIORITY_CLASSES: Record<CasePriority, string> = {
     normal: 'border-transparent bg-primary/10 text-primary',
     alta: 'border-transparent bg-orange-500/15 text-orange-800 dark:text-orange-300',
     urgente:
-        'border-transparent bg-destructive text-white dark:bg-destructive/80',
+        'border-transparent bg-destructive text-background dark:bg-destructive/80',
 };
 
 type Props = {

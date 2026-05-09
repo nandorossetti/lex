@@ -467,7 +467,7 @@ export default function CasesShow({
                                                     </p>
                                                 )}
                                                 {p.apud_acta_required && (
-                                                    <p className="text-amber-700 dark:text-amber-400">
+                                                    <p className="text-warning">
                                                         Apud acta requerido
                                                     </p>
                                                 )}
@@ -680,7 +680,7 @@ export default function CasesShow({
                     <form onSubmit={submitArchive} className="grid gap-3">
                         <Label htmlFor="archive_reason">
                             Motivo
-                            <span className="ml-1 text-red-600">*</span>
+                            <span className="ml-1 text-destructive">*</span>
                         </Label>
                         <Textarea
                             id="archive_reason"
@@ -695,7 +695,7 @@ export default function CasesShow({
                             placeholder="p.ej. asunto cerrado por sentencia firme y consentida"
                         />
                         {archiveForm.errors.reason && (
-                            <p className="text-sm text-red-600 dark:text-red-400">
+                            <p className="text-sm text-destructive">
                                 {archiveForm.errors.reason}
                             </p>
                         )}

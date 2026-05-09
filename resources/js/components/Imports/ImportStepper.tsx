@@ -69,9 +69,9 @@ export function ImportStepper({ status, errorRows }: Props) {
                             isDone &&
                                 !isActive &&
                                 !showFailed &&
-                                'border-emerald-500/40 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-100',
+                                'border-success/40 bg-success/10 text-success',
                             showFailed &&
-                                'border-amber-500/40 bg-amber-50 text-amber-900 dark:bg-amber-950/30 dark:text-amber-100',
+                                'border-warning/40 bg-warning/10 text-warning',
                             !isActive &&
                                 !isDone &&
                                 !showFailed &&

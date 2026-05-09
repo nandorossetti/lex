@@ -90,11 +90,11 @@ export function CommunicationTimelineItem({ communication, onEdit }: Props) {
                     )}
 
                     {communication.next_action && (
-                        <div className="rounded-md border-l-2 border-amber-500/60 bg-amber-50/40 px-3 py-2 text-xs dark:bg-amber-950/20">
-                            <p className="font-medium text-amber-900 dark:text-amber-100">
+                        <div className="rounded-md border-l-2 border-warning/60 bg-warning/40 px-3 py-2 text-xs">
+                            <p className="font-medium text-warning">
                                 Próxima acción
                             </p>
-                            <p className="mt-0.5 whitespace-pre-line text-amber-900/90 dark:text-amber-100/80">
+                            <p className="mt-0.5 whitespace-pre-line text-warning/90">
                                 {communication.next_action}
                             </p>
                         </div>
@@ -165,7 +165,7 @@ export function CommunicationTimelineItem({ communication, onEdit }: Props) {
                                     onClick={handleDelete}
                                     aria-label="Eliminar comunicación"
                                 >
-                                    <Trash2 className="size-3.5 text-red-600" />
+                                    <Trash2 className="size-3.5 text-destructive" />
                                 </Button>
                             )}
                         </div>
