@@ -51,6 +51,9 @@ export type CaseFormData = {
     opened_at: string;
     legacy_number: string;
     notes: string;
+    /** Solo se rellena si confidentiality_level=especialmente_protegido. */
+    access_password: string;
+    access_password_confirmation: string;
 };
 
 type Props = {
@@ -79,6 +82,8 @@ function buildInitial(legalCase?: CaseEditResource): CaseFormData {
             opened_at: todayIso(),
             legacy_number: '',
             notes: '',
+            access_password: '',
+            access_password_confirmation: '',
         };
     }
 
@@ -96,6 +101,8 @@ function buildInitial(legalCase?: CaseEditResource): CaseFormData {
         opened_at: legalCase.opened_at ?? todayIso(),
         legacy_number: legalCase.legacy_number ?? '',
         notes: legalCase.notes ?? '',
+        access_password: '',
+        access_password_confirmation: '',
     };
 }
 
@@ -149,6 +156,9 @@ export function CaseForm({ mode, options, legalCase }: Props) {
             opened_at: form.data.opened_at,
             legacy_number: form.data.legacy_number || null,
             notes: form.data.notes || null,
+            access_password: form.data.access_password || null,
+            access_password_confirmation:
+                form.data.access_password_confirmation || null,
         };
 
         form.transform(() => payload);
@@ -355,6 +365,92 @@ export function CaseForm({ mode, options, legalCase }: Props) {
                             message={form.errors.confidentiality_level}
                         />
                     </div>
+
+                    {/* Contraseña de acceso obligatoria si especialmente_protegido.
+                        En modo edit, si ya hay password, se permite cambiarla
+                        opcionalmente. En create, es required. */}
+                    {form.data.confidentiality_level ===
+                        'especialmente_protegido' && (
+                        <div className="grid gap-2 rounded-md border border-warning/40 bg-warning/10 p-4 md:col-span-2">
+                            <p className="text-sm font-medium text-warning">
+                                Contraseña de acceso al expediente
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                                Los expedientes especialmente protegidos (Art. 9
+                                RGPD) requieren contraseña para abrirse. Solo
+                                quienes la conozcan podrán acceder al
+                                expediente, sus documentos y comunicaciones.
+                                {mode === 'edit' &&
+                                    legalCase?.has_access_password && (
+                                        <>
+                                            {' '}
+                                            <span className="font-medium">
+                                                Ya hay una contraseña
+                                                establecida; déjalo en blanco
+                                                para mantenerla.
+                                            </span>
+                                        </>
+                                    )}
+                            </p>
+                            <div className="grid gap-3 md:grid-cols-2">
+                                <div className="grid gap-2">
+                                    <Label
+                                        htmlFor="access_password"
+                                        required={
+                                            mode === 'create' ||
+                                            !legalCase?.has_access_password
+                                        }
+                                    >
+                                        Nueva contraseña
+                                    </Label>
+                                    <Input
+                                        id="access_password"
+                                        type="password"
+                                        autoComplete="new-password"
+                                        minLength={8}
+                                        value={form.data.access_password}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'access_password',
+                                                e.target.value,
+                                            )
+                                        }
+                                        placeholder="Mínimo 8 caracteres"
+                                    />
+                                    <InputError
+                                        message={form.errors.access_password}
+                                    />
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label
+                                        htmlFor="access_password_confirmation"
+                                        required={
+                                            mode === 'create' ||
+                                            !legalCase?.has_access_password
+                                        }
+                                    >
+                                        Confirma la contraseña
+                                    </Label>
+                                    <Input
+                                        id="access_password_confirmation"
+                                        type="password"
+                                        autoComplete="new-password"
+                                        minLength={8}
+                                        value={
+                                            form.data
+                                                .access_password_confirmation
+                                        }
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'access_password_confirmation',
+                                                e.target.value,
+                                            )
+                                        }
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    )}
 
                     <div className="grid gap-2">
                         <Label htmlFor="responsible_user_id">

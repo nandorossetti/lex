@@ -26,6 +26,10 @@ enum AuditAction: string
     case CaseStatusChanged = 'case.status_changed';
     case CaseArchived = 'case.archived';
     case CaseViewedSensitive = 'case.viewed_sensitive';
+    case CaseAccessPasswordSet = 'case.access_password_set';
+    case CaseAccessUnlocked = 'case.access_unlocked';
+    case CaseAccessUnlockFailed = 'case.access_unlock_failed';
+    case CaseAccessPasswordReset = 'case.access_password_reset';
 
     // Case parties
     case CasePartyCreated = 'case_party.created';
@@ -99,6 +103,10 @@ enum AuditAction: string
             self::CaseStatusChanged => 'Cambio de estado de expediente',
             self::CaseArchived => 'Expediente archivado',
             self::CaseViewedSensitive => 'Visualización de expediente sensible',
+            self::CaseAccessPasswordSet => 'Contraseña de expediente establecida',
+            self::CaseAccessUnlocked => 'Expediente desbloqueado',
+            self::CaseAccessUnlockFailed => 'Intento fallido de desbloqueo',
+            self::CaseAccessPasswordReset => 'Contraseña de expediente reseteada',
             self::CasePartyCreated => 'Parte añadida al expediente',
             self::CasePartyUpdated => 'Parte actualizada',
             self::CasePartyDeleted => 'Parte eliminada',

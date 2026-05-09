@@ -12,6 +12,7 @@ use App\Models\LegalCase;
 use App\Models\User;
 use App\Services\Cases\CaseNumberGenerator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 /**
  * Acción de dominio: crear un expediente.
@@ -50,6 +51,21 @@ class CreateCase
 
         $payload['created_by'] = $user?->getKey();
         $payload['updated_by'] = $user?->getKey();
+
+        // Si el caso es especialmente_protegido, hashea la contraseña que
+        // venga en `access_password` y la guarda en `access_password_hash`.
+        // El form request ya validó que la contraseña existe y cumple los
+        // requisitos mínimos (min:8, confirmed) cuando es obligatoria.
+        $accessPassword = $payload['access_password'] ?? null;
+        unset($payload['access_password'], $payload['access_password_confirmation']);
+
+        if (
+            $payload['confidentiality_level'] === ConfidentialityLevel::EspecialmenteProtegido->value
+            && is_string($accessPassword)
+            && $accessPassword !== ''
+        ) {
+            $payload['access_password_hash'] = Hash::make($accessPassword);
+        }
 
         return DB::transaction(function () use ($payload, $user) {
             $payload['number'] = $this->numberGenerator->next();

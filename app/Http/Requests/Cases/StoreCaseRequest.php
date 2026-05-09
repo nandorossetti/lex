@@ -36,6 +36,19 @@ class StoreCaseRequest extends FormRequest
             'opened_at' => ['required', 'date', 'before_or_equal:today'],
             'legacy_number' => ['nullable', 'string', 'max:40'],
             'notes' => ['nullable', 'string', 'max:5000'],
+
+            // Contraseña obligatoria si confidentiality_level = especialmente_protegido.
+            // Mínimo 8 caracteres (no es la password del usuario, es del expediente).
+            // Se valida `required_if` en lugar de always-required para permitir
+            // creaciones con otros niveles de confidencialidad.
+            'access_password' => [
+                'required_if:confidentiality_level,'.ConfidentialityLevel::EspecialmenteProtegido->value,
+                'nullable',
+                'string',
+                'min:8',
+                'max:255',
+                'confirmed',
+            ],
         ];
     }
 

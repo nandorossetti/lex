@@ -38,6 +38,19 @@ class UpdateCaseRequest extends FormRequest
             'closed_at' => ['nullable', 'date'],
             'legacy_number' => ['nullable', 'string', 'max:40'],
             'notes' => ['nullable', 'string', 'max:5000'],
+
+            // Contraseña de acceso para expedientes especialmente protegidos.
+            // En `update` es opcional siempre — la regla de "obligatorio si
+            // se promueve a especialmente_protegido sin hash previo" se
+            // valida en `withValidator()` para tener acceso al estado real
+            // del caso en BD.
+            'access_password' => [
+                'nullable',
+                'string',
+                'min:8',
+                'max:255',
+                'confirmed',
+            ],
         ];
     }
 
@@ -77,6 +90,37 @@ class UpdateCaseRequest extends FormRequest
                 $v->errors()->add(
                     'confidentiality_level',
                     'No tiene permisos para modificar el nivel de confidencialidad de este expediente.',
+                );
+            }
+        });
+
+        // Si se promueve el caso a `especialmente_protegido` y no tiene hash
+        // previo, exigir `access_password`. Si ya tenía hash, opcional.
+        $validator->after(function (Validator $v) {
+            if (! $this->has('confidentiality_level')) {
+                return;
+            }
+
+            $provided = (string) $this->input('confidentiality_level');
+            if ($provided !== ConfidentialityLevel::EspecialmenteProtegido->value) {
+                return;
+            }
+
+            $case = $this->route('case');
+            if (! $case instanceof LegalCase) {
+                return;
+            }
+
+            // Si ya tenía hash, no exigir nueva password (puede mantenerse).
+            if ($case->hasAccessPassword()) {
+                return;
+            }
+
+            $password = $this->input('access_password');
+            if ($password === null || $password === '') {
+                $v->errors()->add(
+                    'access_password',
+                    'Debes establecer una contraseña de acceso para los expedientes especialmente protegidos.',
                 );
             }
         });

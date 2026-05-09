@@ -92,6 +92,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->whereNumber('case')
         ->name('cases.archive');
 
+    // Desbloqueo de expedientes "especialmente protegidos" — pantalla de
+    // contraseña que precede a `cases.show`. Throttle defensivo contra
+    // intentos por fuerza bruta (10/min por IP+user).
+    Route::get('expedientes/{case}/desbloquear', [Cases\UnlockController::class, 'show'])
+        ->whereNumber('case')
+        ->name('cases.unlock.show');
+    Route::post('expedientes/{case}/desbloquear', [Cases\UnlockController::class, 'unlock'])
+        ->whereNumber('case')
+        ->middleware('throttle:10,1')
+        ->name('cases.unlock');
+    Route::post('expedientes/{case}/resetear-contrasena', Cases\ResetAccessPasswordController::class)
+        ->whereNumber('case')
+        ->middleware('throttle:5,1')
+        ->name('cases.access-password.reset');
+
     // Partes del expediente
     Route::post('expedientes/{case}/partes', CaseParties\StoreController::class)
         ->whereNumber('case')

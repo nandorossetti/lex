@@ -184,6 +184,13 @@ export type CaseEditResource = {
      * o lo dejamos en null. La edición no permite cambiar de cliente.
      */
     client?: CaseClientRef | null;
+    /**
+     * Indica si el expediente ya tiene una contraseña de acceso establecida.
+     * Solo es true para expedientes `especialmente_protegido` que han
+     * pasado por el flujo de creación. Frontend lo usa para decidir si
+     * exigir la password al editar (mantener la actual) o no.
+     */
+    has_access_password?: boolean;
 };
 
 export type CasePartyResource = {

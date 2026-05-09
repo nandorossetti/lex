@@ -34,8 +34,10 @@ use App\Models\Proceeding;
 use App\Models\Provision;
 use App\Models\Task;
 use App\Models\User;
+use App\Services\Cases\CaseAccessGuard;
 use App\Services\Finance\FinanceCalculator;
 use App\Services\Security\AuditLogger;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -46,11 +48,24 @@ class ShowController extends Controller
     public function __construct(
         private readonly AuditLogger $audit,
         private readonly FinanceCalculator $financeCalculator,
+        private readonly CaseAccessGuard $accessGuard,
     ) {}
 
-    public function __invoke(Request $request, LegalCase $case): Response
+    public function __invoke(Request $request, LegalCase $case): Response|RedirectResponse
     {
         Gate::authorize('view', $case);
+
+        // Hard-gate: si el expediente es "especialmente protegido" y la
+        // sesión actual no lo tiene desbloqueado, redirige al form de
+        // contraseña. Esto protege todos los datos del expediente
+        // (vista, partes, documentos, comunicaciones, finanzas) ya que
+        // todos se sirven desde este controller.
+        if ($this->accessGuard->requiresUnlock($case, $request)) {
+            return redirect()->route('cases.unlock.show', $case);
+        }
+
+        // Refresca el TTL del unlock con cada vista.
+        $this->accessGuard->touch($case, $request);
 
         $user = $request->user();
         $canViewFinance = $user !== null && $user->can('finance.view');

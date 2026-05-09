@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Hash;
 
 /**
  * Expediente jurídico (CLAUDE.md sec. 7.4).
@@ -37,10 +38,13 @@ class LegalCase extends Model
 
     protected $guarded = [];
 
+    /** Nunca expone el hash en serializaciones (Inertia, JSON). */
+    protected $hidden = ['access_password_hash'];
+
     /** @var array<string, array<int, string>|string> */
     protected array $auditable = [
         'action_prefix' => 'case',
-        'sensitive' => ['title', 'subject', 'description', 'notes'],
+        'sensitive' => ['title', 'subject', 'description', 'notes', 'access_password_hash'],
         'created_log_keys' => ['legal_area', 'status', 'confidentiality_level'],
     ];
 
@@ -180,6 +184,54 @@ class LegalCase extends Model
             : CaseStatus::tryFrom((string) $this->status);
 
         return $current === CaseStatus::Archivado;
+    }
+
+    // -----------------------------------------------------------------
+    // Contraseña de acceso (especialmente protegido)
+    // -----------------------------------------------------------------
+
+    /**
+     * Indica si la confidencialidad obliga a establecer / verificar
+     * contraseña antes de ver el expediente.
+     */
+    public function requiresAccessPassword(): bool
+    {
+        $level = $this->confidentiality_level instanceof ConfidentialityLevel
+            ? $this->confidentiality_level
+            : ConfidentialityLevel::tryFrom((string) $this->confidentiality_level);
+
+        return $level === ConfidentialityLevel::EspecialmenteProtegido;
+    }
+
+    /** Si el expediente ya tiene una contraseña establecida. */
+    public function hasAccessPassword(): bool
+    {
+        return ! empty($this->access_password_hash);
+    }
+
+    /**
+     * Establece (o reemplaza) la contraseña de acceso. La cadena en claro
+     * NUNCA se almacena: se hashea con bcrypt vía `Hash::make`.
+     */
+    public function setAccessPassword(string $password): void
+    {
+        $this->access_password_hash = Hash::make($password);
+    }
+
+    /** Limpia la contraseña (acción admin con auditoría obligatoria). */
+    public function clearAccessPassword(): void
+    {
+        $this->access_password_hash = null;
+    }
+
+    /** Verifica una contraseña en claro contra el hash almacenado. */
+    public function verifyAccessPassword(string $password): bool
+    {
+        if (empty($this->access_password_hash)) {
+            return false;
+        }
+
+        return Hash::check($password, $this->access_password_hash);
     }
 
     /**

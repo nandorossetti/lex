@@ -62,6 +62,7 @@ class EditController extends Controller
                 'responsible_user_id' => $case->responsible_user_id,
                 'client_id' => $case->client_id,
                 'notes' => $case->notes,
+                'has_access_password' => $case->hasAccessPassword(),
             ],
             'options' => [
                 'legal_areas' => array_map(fn (LegalArea $a) => ['value' => $a->value, 'label' => $a->label()], LegalArea::cases()),
