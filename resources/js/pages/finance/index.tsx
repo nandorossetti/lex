@@ -79,7 +79,7 @@ export default function FinanceIndex({
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Finanzas" />
 
-            <div className="flex flex-col gap-4 p-4 md:p-6">
+            <div className="flex flex-col gap-4 p-3 lg:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <Heading
                         title="Finanzas"

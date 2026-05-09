@@ -44,7 +44,7 @@ export default function ImportsIndex({ imports }: Props) {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Importaciones" />
-            <div className="flex flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-col gap-6 p-3 lg:p-6">
                 <Heading
                     title="Importaciones"
                     description="Migración progresiva desde expedientes físicos. Solo administradores."

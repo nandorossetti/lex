@@ -127,7 +127,7 @@ export default function InvoicesShow({
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={invoice.invoice_number ?? 'Factura'} />
 
-            <div className="flex flex-col gap-4 p-4 md:p-6">
+            <div className="flex flex-col gap-4 p-3 lg:p-6">
                 <div className="flex items-start justify-between gap-2">
                     <Heading
                         title={

@@ -78,7 +78,7 @@ export default function UsersIndex({
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Gestión de usuarios" />
 
-            <div className="flex flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-col gap-6 p-3 lg:p-6">
                 <div className="flex items-start justify-between">
                     <Heading
                         title="Usuarios"

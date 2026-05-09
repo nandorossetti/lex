@@ -114,7 +114,7 @@ export default function InvoicesEdit({ invoice, lines: initialLines }: Props) {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={`Editar factura #${invoice.id}`} />
 
-            <div className="flex flex-col gap-4 p-4 md:p-6">
+            <div className="flex flex-col gap-4 p-3 lg:p-6">
                 <div className="flex items-center justify-between gap-2">
                     <Heading
                         title="Editar borrador"

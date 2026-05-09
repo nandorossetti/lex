@@ -65,7 +65,7 @@ export default function ClientsShow({ client }: Props) {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={client.display_name} />
 
-            <div className="flex flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-col gap-6 p-3 lg:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex items-start gap-3">
                         <Avatar className="size-12">
