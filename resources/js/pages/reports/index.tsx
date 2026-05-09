@@ -1,10 +1,51 @@
-import { Head, router } from '@inertiajs/react';
-import { CalendarRange, Filter, X } from 'lucide-react';
+import { Head, Link, router } from '@inertiajs/react';
+import {
+    AlertTriangle,
+    Banknote,
+    CalendarRange,
+    Filter,
+    Gavel,
+    Hourglass,
+    ListChecks,
+    Scale,
+    TrendingDown,
+    TrendingUp,
+    Users,
+    X,
+} from 'lucide-react';
 import { useState } from 'react';
+import {
+    Bar,
+    BarChart,
+    CartesianGrid,
+    Cell,
+    Legend,
+    Line,
+    LineChart,
+    Pie,
+    PieChart,
+    XAxis,
+    YAxis,
+} from 'recharts';
 
 import Heading from '@/components/heading';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
+import {
+    ChartContainer,
+    ChartLegend,
+    ChartLegendContent,
+    ChartTooltip,
+    ChartTooltipContent,
+} from '@/components/ui/chart';
+import type { ChartConfig } from '@/components/ui/chart';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -30,7 +71,14 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
-import type { ReportsPayload } from '@/types/reports';
+import type {
+    ReportMonthlyCases,
+    ReportMonthlyFinance,
+    ReportRowByLegalArea,
+    ReportRowByResponsible,
+    ReportRowByStatus,
+    ReportsPayload,
+} from '@/types/reports';
 
 type Props = {
     filters: {
@@ -53,6 +101,58 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const ALL = '__all__';
+
+const PIE_COLORS = [
+    'var(--chart-1)',
+    'var(--chart-2)',
+    'var(--chart-3)',
+    'var(--chart-4)',
+    'var(--chart-5)',
+    'oklch(0.55 0.15 200)',
+    'oklch(0.7 0.18 130)',
+    'oklch(0.6 0.2 30)',
+    'oklch(0.5 0.18 280)',
+    'oklch(0.65 0.15 60)',
+];
+
+const eurFmt = new Intl.NumberFormat('es-ES', {
+    style: 'currency',
+    currency: 'EUR',
+    maximumFractionDigits: 0,
+});
+
+const eurFmtFull = new Intl.NumberFormat('es-ES', {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+});
+
+function fmtMoney(value: string | number | undefined, full = false): string {
+    if (value === undefined || value === null) {
+        return '—';
+    }
+
+    const n = typeof value === 'string' ? Number.parseFloat(value) : value;
+
+    if (Number.isNaN(n)) {
+        return '—';
+    }
+
+    return (full ? eurFmtFull : eurFmt).format(n);
+}
+
+function fmtDate(value: string | null | undefined): string {
+    if (!value) {
+        return '—';
+    }
+
+    try {
+        return new Date(value).toLocaleDateString('es-ES');
+    } catch {
+        return value;
+    }
+}
 
 export default function ReportsIndex({
     filters,
@@ -95,20 +195,26 @@ export default function ReportsIndex({
         Boolean(filters.from) ||
         Boolean(filters.to);
 
+    const netFlow =
+        canViewFinance && reports.kpis.invoiced_open_total !== undefined
+            ? Number.parseFloat(reports.kpis.collected_in_range ?? '0') -
+              Number.parseFloat(reports.kpis.invoiced_open_total ?? '0')
+            : null;
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Informes" />
-            <div className="flex flex-col gap-4 p-4 md:p-6">
+            <div className="flex flex-col gap-6 p-3 lg:p-6">
                 <Heading
-                    title="Informes operativos"
+                    title="Panel ejecutivo"
                     description={
                         canViewAll
-                            ? 'Métricas globales del despacho.'
+                            ? 'Visión global del despacho: actividad, agenda, finanzas y alertas.'
                             : 'Métricas restringidas a tus expedientes.'
                     }
                 />
 
-                {/* Filtros agrupados */}
+                {/* Filtros */}
                 <div className="flex flex-wrap items-end gap-2 rounded-md border bg-card p-3">
                     <Popover>
                         <PopoverTrigger asChild>
@@ -118,7 +224,7 @@ export default function ReportsIndex({
                                     aria-hidden
                                 />
                                 {filters.from && filters.to
-                                    ? `${filters.from} → ${filters.to}`
+                                    ? `${fmtDate(filters.from)} → ${fmtDate(filters.to)}`
                                     : 'Rango de fechas'}
                             </Button>
                         </PopoverTrigger>
@@ -215,286 +321,881 @@ export default function ReportsIndex({
                     )}
                 </div>
 
-                <Tabs defaultValue="cases" className="w-full">
+                {/* KPIs operativos */}
+                <div className="grid gap-3 md:grid-cols-3 lg:grid-cols-6">
+                    <KpiCard
+                        icon={<Gavel className="size-4" />}
+                        label="Expedientes activos"
+                        value={reports.kpis.active_cases}
+                    />
+                    <KpiCard
+                        icon={<TrendingUp className="size-4 text-green-600" />}
+                        label="Aperturas en rango"
+                        value={reports.kpis.opened_in_range}
+                    />
+                    <KpiCard
+                        icon={<TrendingDown className="size-4 text-blue-600" />}
+                        label="Cierres en rango"
+                        value={reports.kpis.closed_in_range}
+                    />
+                    <KpiCard
+                        icon={<Scale className="size-4" />}
+                        label="Próximas vistas (30d)"
+                        value={reports.kpis.upcoming_trials}
+                        accent={
+                            reports.kpis.upcoming_trials > 0
+                                ? 'attention'
+                                : undefined
+                        }
+                    />
+                    <KpiCard
+                        icon={<Hourglass className="size-4 text-amber-600" />}
+                        label="Plazos próximos (7d)"
+                        value={reports.kpis.critical_deadlines_7d}
+                        accent={
+                            reports.kpis.critical_deadlines_7d > 0
+                                ? 'attention'
+                                : undefined
+                        }
+                    />
+                    <KpiCard
+                        icon={
+                            <AlertTriangle className="size-4 text-destructive" />
+                        }
+                        label="Tareas vencidas"
+                        value={reports.kpis.overdue_tasks}
+                        accent={
+                            reports.kpis.overdue_tasks > 0
+                                ? 'danger'
+                                : undefined
+                        }
+                    />
+                </div>
+
+                {/* KPIs financieros (solo si canViewFinance) */}
+                {canViewFinance && (
+                    <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+                        <KpiCard
+                            icon={<Banknote className="size-4 text-blue-600" />}
+                            label="Cartera pendiente cobro"
+                            value={fmtMoney(reports.kpis.invoiced_open_total)}
+                            description="Facturas emitidas no anuladas"
+                        />
+                        <KpiCard
+                            icon={
+                                <Banknote className="size-4 text-green-600" />
+                            }
+                            label="Cobrado en rango"
+                            value={fmtMoney(reports.kpis.collected_in_range)}
+                            description={`${reports.kpis.collected_count_in_range ?? 0} pagos`}
+                        />
+                        <KpiCard
+                            icon={<Hourglass className="size-4" />}
+                            label="Provisiones pendientes"
+                            value={fmtMoney(
+                                reports.kpis.provisions_pending_total,
+                            )}
+                            description="Solicitado − recibido"
+                        />
+                        <KpiCard
+                            icon={
+                                netFlow !== null && netFlow >= 0 ? (
+                                    <TrendingUp className="size-4 text-green-600" />
+                                ) : (
+                                    <TrendingDown className="size-4 text-destructive" />
+                                )
+                            }
+                            label="Cobrado vs cartera"
+                            value={
+                                netFlow !== null
+                                    ? fmtMoney(String(netFlow))
+                                    : '—'
+                            }
+                            description="Cobrado en rango − cartera abierta"
+                            accent={
+                                netFlow !== null && netFlow < 0
+                                    ? 'danger'
+                                    : undefined
+                            }
+                        />
+                    </div>
+                )}
+
+                <Tabs defaultValue="operativo" className="w-full">
                     <TabsList>
-                        <TabsTrigger value="cases">Expedientes</TabsTrigger>
-                        <TabsTrigger value="agenda">Agenda</TabsTrigger>
+                        <TabsTrigger value="operativo">Operación</TabsTrigger>
+                        <TabsTrigger value="agenda">
+                            Agenda y plazos
+                        </TabsTrigger>
                         {canViewFinance && (
-                            <TabsTrigger value="finance">Finanzas</TabsTrigger>
+                            <TabsTrigger value="finanzas">Finanzas</TabsTrigger>
                         )}
                     </TabsList>
 
-                    <TabsContent value="cases" className="space-y-4">
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Expedientes por estado</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead>Estado</TableHead>
-                                            <TableHead className="text-right">
-                                                Total
-                                            </TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {reports.cases_by_status.map((r) => (
-                                            <TableRow key={r.status}>
-                                                <TableCell>{r.label}</TableCell>
-                                                <TableCell className="text-right tabular-nums">
-                                                    {r.count}
-                                                </TableCell>
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                            </CardContent>
-                        </Card>
-
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>
-                                    Expedientes por materia jurídica
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead>Materia</TableHead>
-                                            <TableHead className="text-right">
-                                                Total
-                                            </TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {reports.cases_by_legal_area.map(
-                                            (r) => (
-                                                <TableRow key={r.legal_area}>
-                                                    <TableCell>
-                                                        {r.label}
-                                                    </TableCell>
-                                                    <TableCell className="text-right tabular-nums">
-                                                        {r.count}
-                                                    </TableCell>
-                                                </TableRow>
-                                            ),
-                                        )}
-                                    </TableBody>
-                                </Table>
-                            </CardContent>
-                        </Card>
-
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>
-                                    Expedientes por responsable
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead>Abogado</TableHead>
-                                            <TableHead className="text-right">
-                                                Total
-                                            </TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {reports.cases_by_responsible.map(
-                                            (r) => (
-                                                <TableRow
-                                                    key={r.responsible_user_id}
-                                                >
-                                                    <TableCell>
-                                                        {r.name}
-                                                    </TableCell>
-                                                    <TableCell className="text-right tabular-nums">
-                                                        {r.count}
-                                                    </TableCell>
-                                                </TableRow>
-                                            ),
-                                        )}
-                                    </TableBody>
-                                </Table>
-                            </CardContent>
-                        </Card>
-                    </TabsContent>
-
-                    <TabsContent value="agenda" className="space-y-4">
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>
-                                    Próximos juicios (30 días)
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead>Cuándo</TableHead>
-                                            <TableHead>Título</TableHead>
-                                            <TableHead>Expediente</TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {reports.upcoming_trials.map((e) => (
-                                            <TableRow key={e.id}>
-                                                <TableCell className="whitespace-nowrap">
-                                                    {e.starts_at}
-                                                </TableCell>
-                                                <TableCell>{e.title}</TableCell>
-                                                <TableCell className="font-mono text-xs">
-                                                    {e.case?.number ?? '—'}
-                                                </TableCell>
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                            </CardContent>
-                        </Card>
-
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Plazos críticos (15 días)</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead>Vence</TableHead>
-                                            <TableHead>Tarea</TableHead>
-                                            <TableHead>Responsable</TableHead>
-                                            <TableHead>Expediente</TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {reports.critical_deadlines.map((t) => (
-                                            <TableRow key={t.id}>
-                                                <TableCell className="whitespace-nowrap">
-                                                    {t.due_at}
-                                                </TableCell>
-                                                <TableCell>{t.title}</TableCell>
-                                                <TableCell>
-                                                    {t.assignee?.name ?? '—'}
-                                                </TableCell>
-                                                <TableCell className="font-mono text-xs">
-                                                    {t.case?.number ?? '—'}
-                                                </TableCell>
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                            </CardContent>
-                        </Card>
-                    </TabsContent>
-
-                    {canViewFinance && reports.pending_provisions && (
-                        <TabsContent value="finance" className="space-y-4">
+                    {/* OPERACIÓN */}
+                    <TabsContent value="operativo" className="space-y-4">
+                        <div className="grid gap-4 lg:grid-cols-2">
                             <Card>
                                 <CardHeader>
-                                    <CardTitle>
-                                        Provisiones pendientes
+                                    <CardTitle className="text-base">
+                                        Distribución por estado
                                     </CardTitle>
+                                    <CardDescription>
+                                        Expedientes activos agrupados por estado
+                                        actual.
+                                    </CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    <CasesByStatusChart
+                                        data={reports.cases_by_status}
+                                    />
+                                </CardContent>
+                            </Card>
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle className="text-base">
+                                        Distribución por materia
+                                    </CardTitle>
+                                    <CardDescription>
+                                        Carga de trabajo por área jurídica.
+                                    </CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    <CasesByLegalAreaChart
+                                        data={reports.cases_by_legal_area}
+                                    />
+                                </CardContent>
+                            </Card>
+                        </div>
+
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="text-base">
+                                    Aperturas y cierres por mes
+                                </CardTitle>
+                                <CardDescription>
+                                    Últimos 12 meses. Indicador del flujo
+                                    operativo del despacho.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <MonthlyCasesChart
+                                    data={reports.monthly_cases}
+                                />
+                            </CardContent>
+                        </Card>
+
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="text-base">
+                                    <Users className="mr-1 inline size-4" />
+                                    Carga por responsable
+                                </CardTitle>
+                                <CardDescription>
+                                    Top 20 abogados por número de expedientes
+                                    activos.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <CasesByResponsibleChart
+                                    data={reports.cases_by_responsible}
+                                />
+                            </CardContent>
+                        </Card>
+
+                        {reports.stale_cases.length > 0 && (
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle className="text-base">
+                                        <AlertTriangle className="mr-1 inline size-4 text-amber-600" />
+                                        Expedientes sin movimiento
+                                    </CardTitle>
+                                    <CardDescription>
+                                        Más de 60 días sin cambios. Revisa
+                                        prioridad o cierre.
+                                    </CardDescription>
                                 </CardHeader>
                                 <CardContent>
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
-                                                <TableHead>
-                                                    Solicitada
-                                                </TableHead>
-                                                <TableHead>Concepto</TableHead>
+                                                <TableHead>Nº</TableHead>
+                                                <TableHead>Asunto</TableHead>
+                                                <TableHead>Estado</TableHead>
                                                 <TableHead className="text-right">
-                                                    Solicitado
+                                                    Días sin actividad
                                                 </TableHead>
-                                                <TableHead className="text-right">
-                                                    Recibido
-                                                </TableHead>
+                                            </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                            {reports.stale_cases.map((c) => (
+                                                <TableRow key={c.id}>
+                                                    <TableCell className="font-mono text-xs">
+                                                        <Link
+                                                            href={`/expedientes/${c.id}`}
+                                                            className="hover:underline"
+                                                        >
+                                                            {c.number}
+                                                        </Link>
+                                                    </TableCell>
+                                                    <TableCell className="max-w-[280px] truncate">
+                                                        {c.title}
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        <Badge variant="outline">
+                                                            {c.status_label}
+                                                        </Badge>
+                                                    </TableCell>
+                                                    <TableCell className="text-right tabular-nums">
+                                                        {c.days_since_update}{' '}
+                                                        días
+                                                    </TableCell>
+                                                </TableRow>
+                                            ))}
+                                        </TableBody>
+                                    </Table>
+                                </CardContent>
+                            </Card>
+                        )}
+                    </TabsContent>
+
+                    {/* AGENDA Y PLAZOS */}
+                    <TabsContent value="agenda" className="space-y-4">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="text-base">
+                                    <Scale className="mr-1 inline size-4" />
+                                    Próximos juicios (30 días)
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                {reports.upcoming_trials.length === 0 ? (
+                                    <p className="text-sm text-muted-foreground">
+                                        Sin juicios programados en los próximos
+                                        30 días.
+                                    </p>
+                                ) : (
+                                    <Table>
+                                        <TableHeader>
+                                            <TableRow>
+                                                <TableHead>Cuándo</TableHead>
+                                                <TableHead>Título</TableHead>
                                                 <TableHead>
                                                     Expediente
                                                 </TableHead>
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {reports.pending_provisions.map(
-                                                (p) => (
-                                                    <TableRow key={p.id}>
+                                            {reports.upcoming_trials.map(
+                                                (e) => (
+                                                    <TableRow key={e.id}>
                                                         <TableCell className="whitespace-nowrap">
-                                                            {p.requested_at}
+                                                            {fmtDate(
+                                                                e.starts_at,
+                                                            )}
                                                         </TableCell>
-                                                        <TableCell>
-                                                            {p.concept}
-                                                        </TableCell>
-                                                        <TableCell className="text-right tabular-nums">
-                                                            {p.requested_amount}{' '}
-                                                            €
-                                                        </TableCell>
-                                                        <TableCell className="text-right tabular-nums">
-                                                            {p.received_amount}{' '}
-                                                            €
+                                                        <TableCell className="max-w-[280px] truncate">
+                                                            {e.title}
                                                         </TableCell>
                                                         <TableCell className="font-mono text-xs">
-                                                            {p.case?.number}
+                                                            {e.case ? (
+                                                                <Link
+                                                                    href={`/expedientes/${e.case.id}`}
+                                                                    className="hover:underline"
+                                                                >
+                                                                    {
+                                                                        e.case
+                                                                            .number
+                                                                    }
+                                                                </Link>
+                                                            ) : (
+                                                                '—'
+                                                            )}
                                                         </TableCell>
                                                     </TableRow>
                                                 ),
                                             )}
                                         </TableBody>
                                     </Table>
+                                )}
+                            </CardContent>
+                        </Card>
+
+                        <div className="grid gap-4 lg:grid-cols-2">
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle className="text-base">
+                                        <Hourglass className="mr-1 inline size-4 text-amber-600" />
+                                        Plazos críticos (15 días)
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    {reports.critical_deadlines.length === 0 ? (
+                                        <p className="text-sm text-muted-foreground">
+                                            Sin plazos críticos.
+                                        </p>
+                                    ) : (
+                                        <TaskTable
+                                            tasks={reports.critical_deadlines}
+                                        />
+                                    )}
                                 </CardContent>
                             </Card>
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle className="text-base">
+                                        <AlertTriangle className="mr-1 inline size-4 text-destructive" />
+                                        Tareas vencidas
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    {reports.overdue_tasks.length === 0 ? (
+                                        <p className="text-sm text-muted-foreground">
+                                            Sin tareas vencidas. 👌
+                                        </p>
+                                    ) : (
+                                        <TaskTable
+                                            tasks={reports.overdue_tasks}
+                                            highlightOverdue
+                                        />
+                                    )}
+                                </CardContent>
+                            </Card>
+                        </div>
+                    </TabsContent>
 
-                            {reports.payments_in_range && (
+                    {/* FINANZAS */}
+                    {canViewFinance && (
+                        <TabsContent value="finanzas" className="space-y-4">
+                            {reports.monthly_finance && (
                                 <Card>
                                     <CardHeader>
-                                        <CardTitle>
-                                            Pagos cobrados en el rango
+                                        <CardTitle className="text-base">
+                                            <Banknote className="mr-1 inline size-4" />
+                                            Facturado vs cobrado por mes
                                         </CardTitle>
+                                        <CardDescription>
+                                            Últimos 12 meses (importes en
+                                            euros).
+                                        </CardDescription>
                                     </CardHeader>
-                                    <CardContent className="grid grid-cols-3 gap-4 text-sm">
-                                        <div>
-                                            <p className="text-muted-foreground">
-                                                Pagos
-                                            </p>
-                                            <p className="text-lg font-semibold tabular-nums">
-                                                {
-                                                    reports.payments_in_range
-                                                        .count
-                                                }
-                                            </p>
-                                        </div>
-                                        <div>
-                                            <p className="text-muted-foreground">
-                                                Importe
-                                            </p>
-                                            <p className="text-lg font-semibold tabular-nums">
-                                                {
-                                                    reports.payments_in_range
-                                                        .total_amount
-                                                }{' '}
-                                                €
-                                            </p>
-                                        </div>
-                                        <div>
-                                            <p className="text-muted-foreground">
-                                                Rango
-                                            </p>
-                                            <p className="text-sm">
-                                                {reports.payments_in_range.from}{' '}
-                                                → {reports.payments_in_range.to}
-                                            </p>
-                                        </div>
+                                    <CardContent>
+                                        <MonthlyFinanceChart
+                                            data={reports.monthly_finance}
+                                        />
                                     </CardContent>
                                 </Card>
                             )}
+
+                            <div className="grid gap-4 lg:grid-cols-2">
+                                {reports.top_clients &&
+                                    reports.top_clients.length > 0 && (
+                                        <Card>
+                                            <CardHeader>
+                                                <CardTitle className="text-base">
+                                                    Top 10 clientes facturados
+                                                </CardTitle>
+                                                <CardDescription>
+                                                    En el rango seleccionado.
+                                                </CardDescription>
+                                            </CardHeader>
+                                            <CardContent>
+                                                <Table>
+                                                    <TableHeader>
+                                                        <TableRow>
+                                                            <TableHead>
+                                                                Cliente
+                                                            </TableHead>
+                                                            <TableHead className="text-right">
+                                                                Facturas
+                                                            </TableHead>
+                                                            <TableHead className="text-right">
+                                                                Total
+                                                            </TableHead>
+                                                        </TableRow>
+                                                    </TableHeader>
+                                                    <TableBody>
+                                                        {reports.top_clients.map(
+                                                            (c) => (
+                                                                <TableRow
+                                                                    key={
+                                                                        c.client_id
+                                                                    }
+                                                                >
+                                                                    <TableCell className="max-w-[240px] truncate">
+                                                                        <Link
+                                                                            href={`/clientes/${c.client_id}`}
+                                                                            className="hover:underline"
+                                                                        >
+                                                                            {
+                                                                                c.name
+                                                                            }
+                                                                        </Link>
+                                                                    </TableCell>
+                                                                    <TableCell className="text-right tabular-nums">
+                                                                        {
+                                                                            c.invoices_count
+                                                                        }
+                                                                    </TableCell>
+                                                                    <TableCell className="text-right font-medium tabular-nums">
+                                                                        {fmtMoney(
+                                                                            c.total,
+                                                                            true,
+                                                                        )}
+                                                                    </TableCell>
+                                                                </TableRow>
+                                                            ),
+                                                        )}
+                                                    </TableBody>
+                                                </Table>
+                                            </CardContent>
+                                        </Card>
+                                    )}
+
+                                {reports.pending_provisions &&
+                                    reports.pending_provisions.length > 0 && (
+                                        <Card>
+                                            <CardHeader>
+                                                <CardTitle className="text-base">
+                                                    <ListChecks className="mr-1 inline size-4" />
+                                                    Provisiones pendientes
+                                                </CardTitle>
+                                            </CardHeader>
+                                            <CardContent>
+                                                <Table>
+                                                    <TableHeader>
+                                                        <TableRow>
+                                                            <TableHead>
+                                                                Solicitada
+                                                            </TableHead>
+                                                            <TableHead>
+                                                                Concepto
+                                                            </TableHead>
+                                                            <TableHead className="text-right">
+                                                                Solicitado
+                                                            </TableHead>
+                                                            <TableHead className="text-right">
+                                                                Pendiente
+                                                            </TableHead>
+                                                            <TableHead>
+                                                                Expediente
+                                                            </TableHead>
+                                                        </TableRow>
+                                                    </TableHeader>
+                                                    <TableBody>
+                                                        {reports.pending_provisions.map(
+                                                            (p) => {
+                                                                const pending =
+                                                                    Number.parseFloat(
+                                                                        p.requested_amount,
+                                                                    ) -
+                                                                    Number.parseFloat(
+                                                                        p.received_amount,
+                                                                    );
+
+                                                                return (
+                                                                    <TableRow
+                                                                        key={
+                                                                            p.id
+                                                                        }
+                                                                    >
+                                                                        <TableCell className="whitespace-nowrap">
+                                                                            {fmtDate(
+                                                                                p.requested_at,
+                                                                            )}
+                                                                        </TableCell>
+                                                                        <TableCell className="max-w-[180px] truncate">
+                                                                            {
+                                                                                p.concept
+                                                                            }
+                                                                        </TableCell>
+                                                                        <TableCell className="text-right tabular-nums">
+                                                                            {fmtMoney(
+                                                                                p.requested_amount,
+                                                                                true,
+                                                                            )}
+                                                                        </TableCell>
+                                                                        <TableCell className="text-right font-medium tabular-nums">
+                                                                            {fmtMoney(
+                                                                                String(
+                                                                                    pending,
+                                                                                ),
+                                                                                true,
+                                                                            )}
+                                                                        </TableCell>
+                                                                        <TableCell className="font-mono text-xs">
+                                                                            {p.case ? (
+                                                                                <Link
+                                                                                    href={`/expedientes/${p.case.id}`}
+                                                                                    className="hover:underline"
+                                                                                >
+                                                                                    {
+                                                                                        p
+                                                                                            .case
+                                                                                            .number
+                                                                                    }
+                                                                                </Link>
+                                                                            ) : (
+                                                                                '—'
+                                                                            )}
+                                                                        </TableCell>
+                                                                    </TableRow>
+                                                                );
+                                                            },
+                                                        )}
+                                                    </TableBody>
+                                                </Table>
+                                            </CardContent>
+                                        </Card>
+                                    )}
+                            </div>
                         </TabsContent>
                     )}
                 </Tabs>
             </div>
         </AppLayout>
+    );
+}
+
+/* ----- KPI Card ----- */
+
+function KpiCard({
+    icon,
+    label,
+    value,
+    description,
+    accent,
+}: {
+    icon: React.ReactNode;
+    label: string;
+    value: string | number;
+    description?: string;
+    accent?: 'attention' | 'danger';
+}) {
+    const accentClass =
+        accent === 'danger'
+            ? 'border-destructive/40'
+            : accent === 'attention'
+              ? 'border-amber-400/50'
+              : '';
+
+    return (
+        <Card className={accentClass}>
+            <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
+                <CardDescription>{label}</CardDescription>
+                {icon}
+            </CardHeader>
+            <CardContent className="pt-0">
+                <p className="text-2xl font-semibold tabular-nums">{value}</p>
+                {description && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                        {description}
+                    </p>
+                )}
+            </CardContent>
+        </Card>
+    );
+}
+
+/* ----- Charts ----- */
+
+function CasesByStatusChart({ data }: { data: ReportRowByStatus[] }) {
+    if (data.length === 0) {
+        return (
+            <p className="py-8 text-center text-sm text-muted-foreground">
+                Sin datos.
+            </p>
+        );
+    }
+
+    const config = data.reduce<ChartConfig>((acc, row, i) => {
+        acc[row.status] = {
+            label: row.label,
+            color: PIE_COLORS[i % PIE_COLORS.length],
+        };
+
+        return acc;
+    }, {});
+
+    return (
+        <ChartContainer config={config} className="mx-auto h-[260px] w-full">
+            <PieChart>
+                <ChartTooltip
+                    content={<ChartTooltipContent nameKey="label" />}
+                />
+                <Pie
+                    data={data}
+                    dataKey="count"
+                    nameKey="label"
+                    innerRadius={50}
+                    outerRadius={90}
+                    paddingAngle={2}
+                    strokeWidth={2}
+                >
+                    {data.map((row, i) => (
+                        <Cell
+                            key={row.status}
+                            fill={PIE_COLORS[i % PIE_COLORS.length]}
+                        />
+                    ))}
+                </Pie>
+                <ChartLegend
+                    content={<ChartLegendContent nameKey="label" />}
+                    verticalAlign="bottom"
+                />
+            </PieChart>
+        </ChartContainer>
+    );
+}
+
+function CasesByLegalAreaChart({ data }: { data: ReportRowByLegalArea[] }) {
+    if (data.length === 0) {
+        return (
+            <p className="py-8 text-center text-sm text-muted-foreground">
+                Sin datos.
+            </p>
+        );
+    }
+
+    const config = data.reduce<ChartConfig>((acc, row, i) => {
+        acc[row.legal_area] = {
+            label: row.label,
+            color: PIE_COLORS[i % PIE_COLORS.length],
+        };
+
+        return acc;
+    }, {});
+
+    return (
+        <ChartContainer config={config} className="mx-auto h-[260px] w-full">
+            <PieChart>
+                <ChartTooltip
+                    content={<ChartTooltipContent nameKey="label" />}
+                />
+                <Pie
+                    data={data}
+                    dataKey="count"
+                    nameKey="label"
+                    innerRadius={50}
+                    outerRadius={90}
+                    paddingAngle={2}
+                    strokeWidth={2}
+                >
+                    {data.map((row, i) => (
+                        <Cell
+                            key={row.legal_area}
+                            fill={PIE_COLORS[i % PIE_COLORS.length]}
+                        />
+                    ))}
+                </Pie>
+                <ChartLegend
+                    content={<ChartLegendContent nameKey="label" />}
+                    verticalAlign="bottom"
+                />
+            </PieChart>
+        </ChartContainer>
+    );
+}
+
+function CasesByResponsibleChart({ data }: { data: ReportRowByResponsible[] }) {
+    if (data.length === 0) {
+        return (
+            <p className="py-8 text-center text-sm text-muted-foreground">
+                Sin datos.
+            </p>
+        );
+    }
+
+    const height = Math.max(180, data.length * 32);
+    const config = {
+        count: { label: 'Expedientes', color: 'var(--chart-1)' },
+    } satisfies ChartConfig;
+
+    return (
+        <ChartContainer
+            config={config}
+            className="w-full"
+            style={{ height: `${height}px` }}
+        >
+            <BarChart
+                data={data}
+                layout="vertical"
+                margin={{ top: 4, right: 16, left: 8, bottom: 4 }}
+            >
+                <CartesianGrid horizontal={false} strokeDasharray="3 3" />
+                <XAxis type="number" allowDecimals={false} />
+                <YAxis
+                    type="category"
+                    dataKey="name"
+                    width={140}
+                    tickLine={false}
+                    axisLine={false}
+                />
+                <ChartTooltip content={<ChartTooltipContent />} />
+                <Bar dataKey="count" fill="var(--color-count)" radius={4} />
+            </BarChart>
+        </ChartContainer>
+    );
+}
+
+function MonthlyCasesChart({ data }: { data: ReportMonthlyCases[] }) {
+    const config = {
+        opened: { label: 'Aperturas', color: 'var(--chart-1)' },
+        closed: { label: 'Cierres', color: 'var(--chart-2)' },
+    } satisfies ChartConfig;
+
+    return (
+        <ChartContainer config={config} className="h-[260px] w-full">
+            <LineChart
+                data={data}
+                margin={{ top: 8, right: 16, left: 0, bottom: 8 }}
+            >
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <XAxis
+                    dataKey="label"
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={8}
+                />
+                <YAxis
+                    tickLine={false}
+                    axisLine={false}
+                    width={32}
+                    allowDecimals={false}
+                />
+                <ChartTooltip content={<ChartTooltipContent />} />
+                <Legend />
+                <Line
+                    dataKey="opened"
+                    type="monotone"
+                    stroke="var(--color-opened)"
+                    strokeWidth={2}
+                    dot={{ r: 3 }}
+                    activeDot={{ r: 5 }}
+                />
+                <Line
+                    dataKey="closed"
+                    type="monotone"
+                    stroke="var(--color-closed)"
+                    strokeWidth={2}
+                    dot={{ r: 3 }}
+                    activeDot={{ r: 5 }}
+                />
+            </LineChart>
+        </ChartContainer>
+    );
+}
+
+function MonthlyFinanceChart({ data }: { data: ReportMonthlyFinance[] }) {
+    const numericData = data.map((row) => ({
+        ...row,
+        invoiced: Number.parseFloat(row.invoiced),
+        collected: Number.parseFloat(row.collected),
+    }));
+    const config = {
+        invoiced: { label: 'Facturado', color: 'var(--chart-3)' },
+        collected: { label: 'Cobrado', color: 'var(--chart-2)' },
+    } satisfies ChartConfig;
+
+    return (
+        <ChartContainer config={config} className="h-[280px] w-full">
+            <BarChart
+                data={numericData}
+                margin={{ top: 8, right: 16, left: 0, bottom: 8 }}
+            >
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <XAxis
+                    dataKey="label"
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={8}
+                />
+                <YAxis
+                    tickLine={false}
+                    axisLine={false}
+                    width={56}
+                    tickFormatter={(v: number) =>
+                        v >= 1000 ? `${Math.round(v / 1000)}k` : `${v}`
+                    }
+                />
+                <ChartTooltip
+                    content={
+                        <ChartTooltipContent
+                            formatter={(value) =>
+                                fmtMoney(value as number, true)
+                            }
+                        />
+                    }
+                />
+                <Legend />
+                <Bar
+                    dataKey="invoiced"
+                    fill="var(--color-invoiced)"
+                    radius={4}
+                />
+                <Bar
+                    dataKey="collected"
+                    fill="var(--color-collected)"
+                    radius={4}
+                />
+            </BarChart>
+        </ChartContainer>
+    );
+}
+
+/* ----- TaskTable reutilizable ----- */
+
+function TaskTable({
+    tasks,
+    highlightOverdue = false,
+}: {
+    tasks: ReportsPayload['critical_deadlines'];
+    highlightOverdue?: boolean;
+}) {
+    return (
+        <Table>
+            <TableHeader>
+                <TableRow>
+                    <TableHead>Vence</TableHead>
+                    <TableHead>Tarea</TableHead>
+                    <TableHead>Responsable</TableHead>
+                    <TableHead>Expediente</TableHead>
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                {tasks.map((t) => (
+                    <TableRow key={t.id}>
+                        <TableCell className="whitespace-nowrap">
+                            {fmtDate(t.due_at)}
+                            {highlightOverdue &&
+                                t.days_overdue !== undefined && (
+                                    <Badge
+                                        variant="destructive"
+                                        className="ml-2 text-xs"
+                                    >
+                                        {t.days_overdue}d
+                                    </Badge>
+                                )}
+                        </TableCell>
+                        <TableCell className="max-w-[220px] truncate">
+                            {t.title}
+                        </TableCell>
+                        <TableCell>{t.assignee?.name ?? '—'}</TableCell>
+                        <TableCell className="font-mono text-xs">
+                            {t.case ? (
+                                <Link
+                                    href={`/expedientes/${t.case.id}`}
+                                    className="hover:underline"
+                                >
+                                    {t.case.number}
+                                </Link>
+                            ) : (
+                                '—'
+                            )}
+                        </TableCell>
+                    </TableRow>
+                ))}
+            </TableBody>
+        </Table>
     );
 }

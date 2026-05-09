@@ -27,6 +27,7 @@ export type ReportTask = {
     id: number;
     title: string;
     due_at: string | null;
+    days_overdue?: number;
     assignee: { id: number; name: string } | null;
     case: { id: number; number: string; title: string | null } | null;
 };
@@ -48,12 +49,62 @@ export type ReportPaymentsRange = {
     to: string;
 };
 
+export type ReportMonthlyCases = {
+    month: string;
+    label: string;
+    opened: number;
+    closed: number;
+};
+
+export type ReportMonthlyFinance = {
+    month: string;
+    label: string;
+    invoiced: string;
+    collected: string;
+};
+
+export type ReportTopClient = {
+    client_id: number;
+    name: string;
+    total: string;
+    invoices_count: number;
+};
+
+export type ReportStaleCase = {
+    id: number;
+    number: string;
+    title: string;
+    status: string;
+    status_label: string;
+    legal_area: string;
+    days_since_update: number;
+};
+
+export type ReportKpis = {
+    active_cases: number;
+    opened_in_range: number;
+    closed_in_range: number;
+    upcoming_trials: number;
+    overdue_tasks: number;
+    critical_deadlines_7d: number;
+    invoiced_open_total?: string;
+    collected_in_range?: string;
+    collected_count_in_range?: number;
+    provisions_pending_total?: string;
+};
+
 export type ReportsPayload = {
+    kpis: ReportKpis;
     cases_by_status: ReportRowByStatus[];
     cases_by_legal_area: ReportRowByLegalArea[];
     cases_by_responsible: ReportRowByResponsible[];
+    monthly_cases: ReportMonthlyCases[];
+    monthly_finance: ReportMonthlyFinance[] | null;
+    top_clients: ReportTopClient[] | null;
     upcoming_trials: ReportTrial[];
     critical_deadlines: ReportTask[];
+    overdue_tasks: ReportTask[];
+    stale_cases: ReportStaleCase[];
     pending_provisions: ReportProvision[] | null;
     payments_in_range: ReportPaymentsRange | null;
 };
