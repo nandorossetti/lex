@@ -221,7 +221,6 @@ export default function CasesIndex({ cases, filters, options }: Props) {
                                 <TableHead>Materia</TableHead>
                                 <TableHead>Estado</TableHead>
                                 <TableHead>Prioridad</TableHead>
-                                <TableHead>Confidencialidad</TableHead>
                                 <TableHead>Responsable</TableHead>
                                 <TableHead>Apertura</TableHead>
                                 <TableHead className="text-right">
@@ -233,7 +232,7 @@ export default function CasesIndex({ cases, filters, options }: Props) {
                             {cases.data.length === 0 && (
                                 <TableRow>
                                     <TableCell
-                                        colSpan={10}
+                                        colSpan={9}
                                         className="py-12 text-center"
                                     >
                                         <EmptyCasesState
@@ -259,14 +258,23 @@ export default function CasesIndex({ cases, filters, options }: Props) {
                                             </span>
                                         )}
                                     </TableCell>
-                                    <TableCell className="max-w-[280px] truncate">
-                                        <Link
-                                            href={`/expedientes/${row.id}`}
-                                            className="hover:underline"
-                                            title={row.title}
-                                        >
-                                            {row.title}
-                                        </Link>
+                                    <TableCell className="max-w-[280px]">
+                                        <div className="flex flex-col gap-1">
+                                            <Link
+                                                href={`/expedientes/${row.id}`}
+                                                className="truncate hover:underline"
+                                                title={row.title}
+                                            >
+                                                {row.title}
+                                            </Link>
+                                            <ConfidentialityBadge
+                                                level={
+                                                    row.confidentiality_level
+                                                }
+                                                showIcon={false}
+                                                className="w-fit text-[0.7rem]"
+                                            />
+                                        </div>
                                     </TableCell>
                                     <TableCell>
                                         <span className="inline-flex items-center rounded-md border border-input px-2 py-0.5 text-xs font-medium">
@@ -282,12 +290,6 @@ export default function CasesIndex({ cases, filters, options }: Props) {
                                     <TableCell>
                                         <CasePriorityBadge
                                             priority={row.priority}
-                                        />
-                                    </TableCell>
-                                    <TableCell>
-                                        <ConfidentialityBadge
-                                            level={row.confidentiality_level}
-                                            showIcon={false}
                                         />
                                     </TableCell>
                                     <TableCell className="text-sm">
