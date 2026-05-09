@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Lex — restauración con verificación SHA-256
+# Uso: bash lex-restore.sh.example /ruta/lex-db-TS.dump.age /ruta/lex-storage-TS.tar.age /ruta/age_identity.txt
+set -euo pipefail
+DB_AGE="${1:?dump cifrado requerido}"
+ST_AGE="${2:?storage cifrado requerido}"
+IDENTITY="${3:?identidad age requerida}"
+APP_DIR="${LEX_APP_DIR:-/var/www/lex}"
+
+# 1) Verificar checksums (deben existir junto a los .age)
+TS=$(basename "$DB_AGE" .dump.age | sed 's/^lex-db-//')
+SHA="$(dirname "$DB_AGE")/lex-$TS.sha256"
+[ -f "$SHA" ] || { echo "Falta sha256 $SHA"; exit 1; }
+( cd "$(dirname "$DB_AGE")" && sha256sum -c "$(basename "$SHA")" )
+
+# 2) Descifrar
+TMP=$(mktemp -d)
+age -d -i "$IDENTITY" -o "$TMP/db.dump" "$DB_AGE"
+age -d -i "$IDENTITY" -o "$TMP/storage.tar" "$ST_AGE"
+
+# 3) Modo mantenimiento
+cd "$APP_DIR"
+php artisan down
+
+# 4) Restaurar BD
+dropdb --if-exists "${DB_DATABASE}_restore"
+createdb "${DB_DATABASE}_restore"
+pg_restore --no-owner --no-privileges \
+    --dbname="${DB_DATABASE}_restore" --username="${DB_USERNAME}" --host="${DB_HOST}" \
+    "$TMP/db.dump"
+echo "BD restaurada en ${DB_DATABASE}_restore. Validar antes de promover (ALTER DATABASE)."
+
+# 5) Restaurar storage en directorio paralelo
+mkdir -p storage/app/private.restored
+tar -C storage/app/private.restored -xf "$TMP/storage.tar"
+echo "Storage restaurado en storage/app/private.restored. Validar antes de promover."
+
+rm -rf "$TMP"
+php artisan up
+echo "Restauración OK — promover manualmente tras smoke."

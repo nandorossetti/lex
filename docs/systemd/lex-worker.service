@@ -1,0 +1,19 @@
+[Unit]
+Description=Lex queue worker
+After=network.target postgresql.service redis.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+Restart=always
+RestartSec=5
+WorkingDirectory=/var/www/lex
+ExecStart=/usr/bin/php artisan queue:work --queue=documents,default --tries=3 --max-time=3600 --sleep=3
+StandardOutput=append:/var/log/lex/worker.log
+StandardError=append:/var/log/lex/worker.log
+KillSignal=SIGTERM
+TimeoutStopSec=60
+
+[Install]
+WantedBy=multi-user.target

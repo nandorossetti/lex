@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Lex — backup cifrado con age
+# Uso: bash lex-backup.sh.example /ruta/destino /ruta/age_recipients.txt
+set -euo pipefail
+DEST="${1:?destino requerido}"
+RECIPIENTS="${2:?recipients age requerido}"
+APP_DIR="${LEX_APP_DIR:-/var/www/lex}"
+TS=$(date -u +%Y%m%d-%H%M%S)
+mkdir -p "$DEST"
+TMP=$(mktemp -d)
+
+# 1) Volcado base de datos
+cd "$APP_DIR"
+php artisan down --secret="${LEX_BACKUP_SECRET:-changeme}" || true
+pg_dump --format=custom --no-owner --no-privileges \
+    --dbname="${DB_DATABASE}" --username="${DB_USERNAME}" --host="${DB_HOST}" \
+    -f "$TMP/db.dump"
+
+# 2) Empaquetado storage privado
+tar -C "$APP_DIR/storage/app" -cf "$TMP/storage.tar" private
+
+# 3) Cifrado age (un solo recipient o varios separados por coma)
+age -R "$RECIPIENTS" -o "$DEST/lex-db-$TS.dump.age" "$TMP/db.dump"
+age -R "$RECIPIENTS" -o "$DEST/lex-storage-$TS.tar.age" "$TMP/storage.tar"
+
+# 4) Checksums
+sha256sum "$DEST/lex-db-$TS.dump.age" "$DEST/lex-storage-$TS.tar.age" > "$DEST/lex-$TS.sha256"
+
+# 5) Limpieza temp + reactivar
+rm -rf "$TMP"
+php artisan up
+
+# 6) Rotación: borrar > 30 días
+find "$DEST" -maxdepth 1 -name 'lex-*' -mtime +30 -delete
+
+echo "OK backup $TS"

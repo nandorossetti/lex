@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Lex — healthchecks (5 sondas)
+# Pensado para cron cada 5 min. Sale 0 si todo OK, 1 si algo falla.
+# Sondas usan psql directo en lugar de `php artisan tinker --execute`
+# porque tinker requiere TTY y bootear el framework completo, no apto
+# para runners cron sin interactividad.
+set -uo pipefail
+APP_DIR="${LEX_APP_DIR:-/var/www/lex}"
+APP_URL="${APP_URL:-http://127.0.0.1}"
+DB_DATABASE="${DB_DATABASE:-lex}"
+DB_USERNAME="${DB_USERNAME:-lex_app}"
+DB_HOST="${DB_HOST:-127.0.0.1}"
+fail=0
+
+# 1) HTTP up (Laravel default health endpoint /up)
+curl -fsS -o /dev/null -w '%{http_code}' "$APP_URL/up" | grep -q '^200$' \
+    || { echo "FAIL http up"; fail=1; }
+
+# 2) Worker activo
+systemctl is-active --quiet lex-worker.service \
+    || { echo "FAIL worker"; fail=1; }
+
+# 3) Scheduler timer activo (oneshot + timer modelo)
+systemctl is-active --quiet lex-scheduler.timer \
+    || { echo "FAIL scheduler timer"; fail=1; }
+
+# 4) Cola tamaño (no más de 1000 pendientes en `jobs`)
+SIZE=$(PGPASSWORD="${DB_PASSWORD:-}" psql -tAc \
+    "SELECT count(*) FROM jobs" \
+    -h "$DB_HOST" -U "$DB_USERNAME" -d "$DB_DATABASE" 2>/dev/null || echo "0")
+[ "${SIZE:-0}" -lt 1000 ] || { echo "FAIL cola=$SIZE"; fail=1; }
+
+# 5) Recordatorios atrasados (señal de scheduler vivo). Campo real: fires_at.
+PENDING=$(PGPASSWORD="${DB_PASSWORD:-}" psql -tAc \
+    "SELECT count(*) FROM reminders WHERE status='pending' AND fires_at < now() - interval '1 hour'" \
+    -h "$DB_HOST" -U "$DB_USERNAME" -d "$DB_DATABASE" 2>/dev/null || echo "0")
+[ "${PENDING:-0}" -lt 50 ] || { echo "FAIL recordatorios atrasados=$PENDING"; fail=1; }
+
+[ "$fail" = 0 ] && echo "OK healthcheck" || exit 1
