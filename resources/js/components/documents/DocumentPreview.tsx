@@ -50,6 +50,7 @@ export function DocumentPreview({
                 <iframe
                     src={previewUrl}
                     title={`Vista previa de ${title}`}
+                    loading="lazy"
                     className="h-full w-full"
                 />
             </div>
@@ -67,6 +68,8 @@ export function DocumentPreview({
                 <img
                     src={previewUrl}
                     alt={title}
+                    loading="lazy"
+                    decoding="async"
                     className="max-h-[70vh] w-auto object-contain"
                 />
             </div>
