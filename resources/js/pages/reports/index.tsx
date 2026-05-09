@@ -1,17 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import {
-    AlertTriangle,
-    Banknote,
-    Filter,
-    Gavel,
-    Hourglass,
-    ListChecks,
-    Scale,
-    TrendingDown,
-    TrendingUp,
-    Users,
-    X,
-} from 'lucide-react';
+import { Filter, X } from 'lucide-react';
 import { useState } from 'react';
 import {
     Bar,
@@ -298,102 +286,95 @@ export default function ReportsIndex({
                     )}
                 </div>
 
-                {/* KPIs operativos */}
-                <div className="grid gap-3 md:grid-cols-3 lg:grid-cols-6">
-                    <KpiCard
-                        icon={<Gavel className="size-4" />}
-                        label="Expedientes activos"
-                        value={reports.kpis.active_cases}
-                    />
-                    <KpiCard
-                        icon={<TrendingUp className="size-4 text-success" />}
-                        label="Aperturas en rango"
-                        value={reports.kpis.opened_in_range}
-                    />
-                    <KpiCard
-                        icon={<TrendingDown className="size-4 text-info" />}
-                        label="Cierres en rango"
-                        value={reports.kpis.closed_in_range}
-                    />
-                    <KpiCard
-                        icon={<Scale className="size-4" />}
-                        label="Próximas vistas (30d)"
-                        value={reports.kpis.upcoming_trials}
-                        accent={
-                            reports.kpis.upcoming_trials > 0
-                                ? 'attention'
-                                : undefined
-                        }
-                    />
-                    <KpiCard
-                        icon={<Hourglass className="size-4 text-warning" />}
-                        label="Plazos próximos (7d)"
-                        value={reports.kpis.critical_deadlines_7d}
-                        accent={
-                            reports.kpis.critical_deadlines_7d > 0
-                                ? 'attention'
-                                : undefined
-                        }
-                    />
-                    <KpiCard
-                        icon={
-                            <AlertTriangle className="size-4 text-destructive" />
-                        }
-                        label="Tareas vencidas"
-                        value={reports.kpis.overdue_tasks}
-                        accent={
-                            reports.kpis.overdue_tasks > 0
-                                ? 'danger'
-                                : undefined
-                        }
-                    />
-                </div>
+                {/* Resumen ejecutivo — jerarquía clara: 1 KPI heroico + strip */}
+                <section className="grid gap-8 border-y border-border/60 py-8 lg:grid-cols-[auto_1fr] lg:items-end">
+                    <div>
+                        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                            Expedientes activos
+                        </p>
+                        <p className="mt-1 text-5xl leading-none font-semibold tracking-tight tabular-nums">
+                            {reports.kpis.active_cases}
+                        </p>
+                    </div>
 
-                {/* KPIs financieros (solo si canViewFinance) */}
-                {canViewFinance && (
-                    <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
-                        <KpiCard
-                            icon={<Banknote className="size-4 text-info" />}
-                            label="Cartera pendiente cobro"
-                            value={fmtMoney(reports.kpis.invoiced_open_total)}
-                            description="Facturas emitidas no anuladas"
+                    <dl className="grid grid-cols-2 gap-x-8 gap-y-4 text-sm md:grid-cols-3 lg:grid-cols-5 lg:justify-end">
+                        <StatInline
+                            label="Aperturas en rango"
+                            value={reports.kpis.opened_in_range}
                         />
-                        <KpiCard
-                            icon={<Banknote className="size-4 text-success" />}
+                        <StatInline
+                            label="Cierres en rango"
+                            value={reports.kpis.closed_in_range}
+                        />
+                        <StatInline
+                            label="Próximas vistas · 30d"
+                            value={reports.kpis.upcoming_trials}
+                            tone={
+                                reports.kpis.upcoming_trials > 0
+                                    ? 'attention'
+                                    : undefined
+                            }
+                        />
+                        <StatInline
+                            label="Plazos · 7d"
+                            value={reports.kpis.critical_deadlines_7d}
+                            tone={
+                                reports.kpis.critical_deadlines_7d > 0
+                                    ? 'warning'
+                                    : undefined
+                            }
+                        />
+                        <StatInline
+                            label="Tareas vencidas"
+                            value={reports.kpis.overdue_tasks}
+                            tone={
+                                reports.kpis.overdue_tasks > 0
+                                    ? 'danger'
+                                    : undefined
+                            }
+                        />
+                    </dl>
+                </section>
+
+                {/* Strip financiero (solo si canViewFinance) — sin cards */}
+                {canViewFinance && (
+                    <dl className="grid grid-cols-2 gap-x-8 gap-y-4 border-b border-border/60 pb-8 text-sm md:grid-cols-4">
+                        <StatInline
+                            label="Cartera pendiente"
+                            value={fmtMoney(reports.kpis.invoiced_open_total)}
+                            sub="Facturas emitidas no anuladas"
+                            big
+                        />
+                        <StatInline
                             label="Cobrado en rango"
                             value={fmtMoney(reports.kpis.collected_in_range)}
-                            description={`${reports.kpis.collected_count_in_range ?? 0} pagos`}
+                            sub={`${reports.kpis.collected_count_in_range ?? 0} pagos`}
+                            big
                         />
-                        <KpiCard
-                            icon={<Hourglass className="size-4" />}
+                        <StatInline
                             label="Provisiones pendientes"
                             value={fmtMoney(
                                 reports.kpis.provisions_pending_total,
                             )}
-                            description="Solicitado − recibido"
+                            sub="Solicitado − recibido"
+                            big
                         />
-                        <KpiCard
-                            icon={
-                                netFlow !== null && netFlow >= 0 ? (
-                                    <TrendingUp className="size-4 text-success" />
-                                ) : (
-                                    <TrendingDown className="size-4 text-destructive" />
-                                )
-                            }
-                            label="Cobrado vs cartera"
+                        <StatInline
+                            label="Cobrado − cartera"
                             value={
                                 netFlow !== null
                                     ? fmtMoney(String(netFlow))
                                     : '—'
                             }
-                            description="Cobrado en rango − cartera abierta"
-                            accent={
+                            sub="Delta del rango"
+                            big
+                            tone={
                                 netFlow !== null && netFlow < 0
                                     ? 'danger'
                                     : undefined
                             }
                         />
-                    </div>
+                    </dl>
                 )}
 
                 <Tabs defaultValue="operativo" className="w-full">
@@ -463,7 +444,6 @@ export default function ReportsIndex({
                         <Card>
                             <CardHeader>
                                 <CardTitle className="text-base">
-                                    <Users className="mr-1 inline size-4" />
                                     Carga por responsable
                                 </CardTitle>
                                 <CardDescription>
@@ -482,7 +462,6 @@ export default function ReportsIndex({
                             <Card>
                                 <CardHeader>
                                     <CardTitle className="text-base">
-                                        <AlertTriangle className="mr-1 inline size-4 text-warning" />
                                         Expedientes sin movimiento
                                     </CardTitle>
                                     <CardDescription>
@@ -539,7 +518,6 @@ export default function ReportsIndex({
                         <Card>
                             <CardHeader>
                                 <CardTitle className="text-base">
-                                    <Scale className="mr-1 inline size-4" />
                                     Próximos juicios (30 días)
                                 </CardTitle>
                             </CardHeader>
@@ -600,7 +578,6 @@ export default function ReportsIndex({
                             <Card>
                                 <CardHeader>
                                     <CardTitle className="text-base">
-                                        <Hourglass className="mr-1 inline size-4 text-warning" />
                                         Plazos críticos (15 días)
                                     </CardTitle>
                                 </CardHeader>
@@ -619,7 +596,6 @@ export default function ReportsIndex({
                             <Card>
                                 <CardHeader>
                                     <CardTitle className="text-base">
-                                        <AlertTriangle className="mr-1 inline size-4 text-destructive" />
                                         Tareas vencidas
                                     </CardTitle>
                                 </CardHeader>
@@ -646,7 +622,6 @@ export default function ReportsIndex({
                                 <Card>
                                     <CardHeader>
                                         <CardTitle className="text-base">
-                                            <Banknote className="mr-1 inline size-4" />
                                             Facturado vs cobrado por mes
                                         </CardTitle>
                                         <CardDescription>
@@ -732,7 +707,6 @@ export default function ReportsIndex({
                                         <Card>
                                             <CardHeader>
                                                 <CardTitle className="text-base">
-                                                    <ListChecks className="mr-1 inline size-4" />
                                                     Provisiones pendientes
                                                 </CardTitle>
                                             </CardHeader>
@@ -832,43 +806,42 @@ export default function ReportsIndex({
     );
 }
 
-/* ----- KPI Card ----- */
+/* ----- StatInline (sin Card chrome — distill) ----- */
 
-function KpiCard({
-    icon,
+function StatInline({
     label,
     value,
-    description,
-    accent,
+    sub,
+    big = false,
+    tone,
 }: {
-    icon: React.ReactNode;
     label: string;
     value: string | number;
-    description?: string;
-    accent?: 'attention' | 'danger';
+    sub?: string;
+    big?: boolean;
+    tone?: 'attention' | 'warning' | 'danger';
 }) {
-    const accentClass =
-        accent === 'danger'
-            ? 'border-destructive/40'
-            : accent === 'attention'
-              ? 'border-warning/50'
-              : '';
+    const toneClass =
+        tone === 'danger'
+            ? 'text-destructive'
+            : tone === 'warning'
+              ? 'text-warning'
+              : tone === 'attention'
+                ? 'text-primary'
+                : '';
 
     return (
-        <Card className={accentClass}>
-            <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
-                <CardDescription>{label}</CardDescription>
-                {icon}
-            </CardHeader>
-            <CardContent className="pt-0">
-                <p className="text-2xl font-semibold tabular-nums">{value}</p>
-                {description && (
-                    <p className="mt-1 text-xs text-muted-foreground">
-                        {description}
-                    </p>
-                )}
-            </CardContent>
-        </Card>
+        <div className="flex flex-col gap-0.5">
+            <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                {label}
+            </dt>
+            <dd
+                className={`tabular-nums ${big ? 'text-xl font-semibold' : 'text-base font-medium'} ${toneClass}`}
+            >
+                {value}
+            </dd>
+            {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
+        </div>
     );
 }
 
