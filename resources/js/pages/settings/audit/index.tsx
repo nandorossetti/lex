@@ -90,7 +90,7 @@ export default function AuditIndex({ logs, action_labels, filters }: Props) {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Auditoría" />
 
-            <div className="space-y-6 px-6 py-6">
+            <div className="flex flex-col gap-6 p-4 md:p-6">
                 <Heading
                     title="Auditoría"
                     description="Registro inmutable de acciones críticas. Filtra por acción, usuario y rango de fechas."

@@ -119,7 +119,7 @@ export default function InvoicesCreate() {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Nueva factura" />
 
-            <div className="space-y-4 px-6 py-6">
+            <div className="flex flex-col gap-4 p-4 md:p-6">
                 <div className="flex items-center justify-between gap-2">
                     <Heading
                         title="Nueva factura"
