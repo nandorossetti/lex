@@ -5,21 +5,33 @@ export default function Heading({
 }: {
     title: string;
     description?: string;
-    variant?: 'default' | 'small';
+    variant?: 'default' | 'small' | 'editorial';
 }) {
     return (
-        <header className={variant === 'small' ? '' : 'mb-8 space-y-0.5'}>
+        <header
+            className={
+                variant === 'small'
+                    ? ''
+                    : variant === 'editorial'
+                      ? 'mb-10 space-y-2'
+                      : 'mb-8 space-y-1'
+            }
+        >
             <h2
                 className={
                     variant === 'small'
                         ? 'mb-0.5 text-base font-medium'
-                        : 'text-xl font-semibold tracking-tight'
+                        : variant === 'editorial'
+                          ? 'font-serif text-4xl leading-tight font-normal tracking-tight md:text-5xl'
+                          : 'font-serif text-2xl leading-tight font-normal tracking-tight md:text-3xl'
                 }
             >
                 {title}
             </h2>
             {description && (
-                <p className="text-sm text-muted-foreground">{description}</p>
+                <p className="max-w-2xl text-sm text-muted-foreground">
+                    {description}
+                </p>
             )}
         </header>
     );
