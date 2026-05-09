@@ -114,9 +114,8 @@ export function ProvisionForm({
 
                 <form onSubmit={submit} className="grid gap-4 px-4">
                     <div className="grid gap-2">
-                        <Label htmlFor="provision_concept">
+                        <Label htmlFor="provision_concept" required>
                             Concepto
-                            <span className="ml-1 text-destructive">*</span>
                         </Label>
                         <Input
                             id="provision_concept"
@@ -132,9 +131,11 @@ export function ProvisionForm({
 
                     <div className="grid gap-2 sm:grid-cols-2">
                         <div className="grid gap-2">
-                            <Label htmlFor="provision_requested_amount">
+                            <Label
+                                htmlFor="provision_requested_amount"
+                                required
+                            >
                                 Importe solicitado
-                                <span className="ml-1 text-destructive">*</span>
                             </Label>
                             <Input
                                 id="provision_requested_amount"
@@ -156,9 +157,8 @@ export function ProvisionForm({
                             />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="provision_requested_at">
+                            <Label htmlFor="provision_requested_at" required>
                                 Fecha solicitud
-                                <span className="ml-1 text-destructive">*</span>
                             </Label>
                             <DatePicker
                                 id="provision_requested_at"

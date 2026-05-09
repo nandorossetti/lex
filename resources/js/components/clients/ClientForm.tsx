@@ -354,9 +354,8 @@ export function ClientForm({
 
                     {isLegalEntity && (
                         <div className="grid gap-2 md:col-span-2">
-                            <Label htmlFor="business_name">
+                            <Label htmlFor="business_name" required>
                                 Razón social
-                                <span className="ml-1 text-destructive">*</span>
                             </Label>
                             <Input
                                 id="business_name"

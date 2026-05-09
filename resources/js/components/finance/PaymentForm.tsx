@@ -121,9 +121,8 @@ export function PaymentForm({
                 <form onSubmit={submit} className="grid gap-4 px-4">
                     <div className="grid gap-2 sm:grid-cols-2">
                         <div className="grid gap-2">
-                            <Label htmlFor="payment_amount">
+                            <Label htmlFor="payment_amount" required>
                                 Importe
-                                <span className="ml-1 text-destructive">*</span>
                             </Label>
                             <Input
                                 id="payment_amount"
@@ -140,9 +139,8 @@ export function PaymentForm({
                             <InputError message={form.errors.amount} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="payment_paid_at">
+                            <Label htmlFor="payment_paid_at" required>
                                 Fecha
-                                <span className="ml-1 text-destructive">*</span>
                             </Label>
                             <DatePicker
                                 id="payment_paid_at"
@@ -156,9 +154,8 @@ export function PaymentForm({
                     </div>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="payment_method">
+                        <Label htmlFor="payment_method" required>
                             Forma de pago
-                            <span className="ml-1 text-destructive">*</span>
                         </Label>
                         <Select
                             value={form.data.payment_method}

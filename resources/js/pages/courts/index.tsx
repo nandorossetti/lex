@@ -440,9 +440,8 @@ function CourtFormSheet({
                     className="flex flex-1 flex-col gap-4 overflow-y-auto px-4"
                 >
                     <div className="grid gap-2">
-                        <Label htmlFor="court_name">
+                        <Label htmlFor="court_name" required>
                             Nombre
-                            <span className="ml-1 text-destructive">*</span>
                         </Label>
                         <Input
                             id="court_name"
@@ -458,9 +457,8 @@ function CourtFormSheet({
 
                     <div className="grid grid-cols-2 gap-3">
                         <div className="grid gap-2">
-                            <Label htmlFor="court_type">
+                            <Label htmlFor="court_type" required>
                                 Tipo
-                                <span className="ml-1 text-destructive">*</span>
                             </Label>
                             <Input
                                 id="court_type"
@@ -475,9 +473,8 @@ function CourtFormSheet({
                             <InputError message={form.errors.type} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="court_jurisdiction">
+                            <Label htmlFor="court_jurisdiction" required>
                                 Jurisdicción
-                                <span className="ml-1 text-destructive">*</span>
                             </Label>
                             <Select
                                 value={form.data.jurisdiction || undefined}
@@ -512,9 +509,8 @@ function CourtFormSheet({
 
                     <div className="grid grid-cols-2 gap-3">
                         <div className="grid gap-2">
-                            <Label htmlFor="court_city">
+                            <Label htmlFor="court_city" required>
                                 Ciudad
-                                <span className="ml-1 text-destructive">*</span>
                             </Label>
                             <Input
                                 id="court_city"

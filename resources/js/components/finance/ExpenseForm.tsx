@@ -104,9 +104,8 @@ export function ExpenseForm({
 
                 <form onSubmit={submit} className="grid gap-4 px-4">
                     <div className="grid gap-2">
-                        <Label htmlFor="expense_concept">
+                        <Label htmlFor="expense_concept" required>
                             Concepto
-                            <span className="ml-1 text-destructive">*</span>
                         </Label>
                         <Input
                             id="expense_concept"
@@ -122,9 +121,8 @@ export function ExpenseForm({
 
                     <div className="grid gap-2 sm:grid-cols-2">
                         <div className="grid gap-2">
-                            <Label htmlFor="expense_amount">
+                            <Label htmlFor="expense_amount" required>
                                 Importe
-                                <span className="ml-1 text-destructive">*</span>
                             </Label>
                             <Input
                                 id="expense_amount"
@@ -141,9 +139,8 @@ export function ExpenseForm({
                             <InputError message={form.errors.amount} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="expense_date">
+                            <Label htmlFor="expense_date" required>
                                 Fecha
-                                <span className="ml-1 text-destructive">*</span>
                             </Label>
                             <DatePicker
                                 id="expense_date"
@@ -159,9 +156,8 @@ export function ExpenseForm({
                     </div>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="expense_type">
+                        <Label htmlFor="expense_type" required>
                             Tipo
-                            <span className="ml-1 text-destructive">*</span>
                         </Label>
                         <Select
                             value={form.data.expense_type}

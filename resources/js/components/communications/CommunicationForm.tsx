@@ -191,8 +191,8 @@ export function CommunicationForm({
                     className="flex flex-1 flex-col gap-4 px-4 py-4"
                 >
                     <div className="grid gap-2">
-                        <Label htmlFor="com-type">
-                            Tipo<span className="ml-1 text-destructive">*</span>
+                        <Label htmlFor="com-type" required>
+                            Tipo
                         </Label>
                         <Select
                             value={form.data.type}
@@ -218,9 +218,8 @@ export function CommunicationForm({
                     </div>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="com-direction">
+                        <Label htmlFor="com-direction" required>
                             Dirección
-                            <span className="ml-1 text-destructive">*</span>
                         </Label>
                         <Select
                             value={form.data.direction}
@@ -249,9 +248,8 @@ export function CommunicationForm({
                     </div>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="com-occurred-at">
+                        <Label htmlFor="com-occurred-at" required>
                             Fecha y hora
-                            <span className="ml-1 text-destructive">*</span>
                         </Label>
                         <Input
                             id="com-occurred-at"

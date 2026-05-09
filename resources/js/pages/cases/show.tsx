@@ -678,9 +678,8 @@ export default function CasesShow({
                         </DialogDescription>
                     </DialogHeader>
                     <form onSubmit={submitArchive} className="grid gap-3">
-                        <Label htmlFor="archive_reason">
+                        <Label htmlFor="archive_reason" required>
                             Motivo
-                            <span className="ml-1 text-destructive">*</span>
                         </Label>
                         <Textarea
                             id="archive_reason"

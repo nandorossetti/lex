@@ -400,9 +400,8 @@ export function DocumentUploadDropzone({
 
                     {/* Título */}
                     <div className="grid gap-2">
-                        <Label htmlFor="document_title">
+                        <Label htmlFor="document_title" required>
                             Título
-                            <span className="ml-1 text-destructive">*</span>
                         </Label>
                         <Input
                             id="document_title"
