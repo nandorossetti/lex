@@ -128,15 +128,15 @@ export default function Dashboard({
             <Head title="Dashboard" />
             <div className="flex h-full flex-1 flex-col gap-10 p-3 lg:p-8">
                 {/* Lead editorial — sin hero metric template */}
-                <Reveal as="section" delay={0} className="space-y-6">
+                <Reveal as="section" delay={0} className="space-y-4">
                     <p className="text-xs font-medium tracking-[0.18em] text-muted-foreground uppercase">
                         Panel del despacho
                     </p>
-                    <h1 className="max-w-4xl font-serif text-5xl leading-[1.05] font-normal tracking-tight text-balance md:text-6xl lg:text-[5rem]">
+                    <h1 className="max-w-3xl text-3xl leading-tight font-semibold tracking-tight text-balance md:text-4xl">
                         {totalCases > 0 ? (
                             <>
                                 Tienes{' '}
-                                <span className="text-primary italic">
+                                <span className="text-primary">
                                     {totalCases} expediente
                                     {totalCases === 1 ? '' : 's'} activo
                                     {totalCases === 1 ? '' : 's'}

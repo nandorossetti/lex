@@ -4,12 +4,6 @@
 
 @import 'react-big-calendar/lib/css/react-big-calendar.css';
 
-/* Fraunces — display serif editorial para titulares hero. Variable font
-   con eje opsz (9-144) que ajusta automáticamente la display-typography
-   según el tamaño. Sólo cargamos pesos 400, 700 y 700 italic — los más
-   relevantes para titulares de magazine / FT. */
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;1,9..144,700&display=swap');
-
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
@@ -20,12 +14,6 @@
         'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
-
-    /* Display serif — SOLO para titulares hero (h1 dashboard, KPI heroico
-       informes). NO usar para body ni para H2/H3 secundarios; eso rompe
-       la jerarquía editorial. Tailwind expone como `font-serif`. */
-    --font-serif:
-        'Fraunces', 'Source Serif 4', Georgia, 'Times New Roman', serif;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);

@@ -291,13 +291,13 @@ export default function ReportsIndex({
                 <Reveal
                     as="section"
                     delay={60}
-                    className="grid gap-8 border-y border-border/60 py-10 lg:grid-cols-[auto_1fr] lg:items-end"
+                    className="grid gap-8 border-y border-border/60 py-8 lg:grid-cols-[auto_1fr] lg:items-end"
                 >
                     <div>
                         <p className="text-xs font-medium tracking-[0.18em] text-muted-foreground uppercase">
                             Expedientes activos
                         </p>
-                        <p className="mt-2 font-serif text-7xl leading-none font-normal tracking-tight tabular-nums md:text-8xl">
+                        <p className="mt-1 text-5xl leading-none font-semibold tracking-tight tabular-nums">
                             {reports.kpis.active_cases}
                         </p>
                     </div>
