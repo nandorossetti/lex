@@ -7,6 +7,7 @@ import {
     AgendaCalendar,
     toCalendarEvents,
 } from '@/components/Calendar/AgendaCalendar';
+import { EmptyState } from '@/components/empty-state';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -139,17 +140,22 @@ export default function CalendarIndex({ events, filters, options }: Props) {
                 </div>
 
                 {calendarEvents.length === 0 ? (
-                    <div className="rounded-md border border-dashed py-16 text-center text-sm text-muted-foreground">
-                        <CalendarDays
-                            className="mx-auto mb-3 size-8 text-muted-foreground"
-                            aria-hidden
+                    <div className="rounded-md border border-dashed">
+                        <EmptyState
+                            icon={
+                                <CalendarDays className="size-5" aria-hidden />
+                            }
+                            title={
+                                activeFiltersCount > 0
+                                    ? 'Sin eventos para los filtros aplicados'
+                                    : 'Tu agenda está despejada'
+                            }
+                            description={
+                                activeFiltersCount > 0
+                                    ? 'Prueba a quitar el filtro de tipo o estado.'
+                                    : 'Aquí aparecerán juicios, vistas, reuniones, llamadas y plazos. Crea un evento desde la ficha del expediente correspondiente.'
+                            }
                         />
-                        <p className="font-medium">Sin eventos en agenda</p>
-                        <p className="mt-1 text-xs">
-                            {activeFiltersCount > 0
-                                ? 'Prueba a quitar los filtros aplicados.'
-                                : 'Cuando se programen vistas, reuniones o plazos aparecerán aquí.'}
-                        </p>
                     </div>
                 ) : (
                     <AgendaCalendar

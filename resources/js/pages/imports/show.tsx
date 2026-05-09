@@ -181,7 +181,9 @@ export default function ImportShow({ import: imp, rows }: Props) {
                                             colSpan={6}
                                             className="py-8 text-center text-sm text-muted-foreground"
                                         >
-                                            Aún no hay filas procesadas.
+                                            Aún no hay filas procesadas. Las
+                                            filas del CSV aparecerán aquí tras
+                                            la validación.
                                         </TableCell>
                                     </TableRow>
                                 )}

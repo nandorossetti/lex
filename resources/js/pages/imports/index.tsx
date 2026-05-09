@@ -151,9 +151,11 @@ export default function ImportsIndex({ imports }: Props) {
                                     <TableRow>
                                         <TableCell
                                             colSpan={6}
-                                            className="text-center text-muted-foreground"
+                                            className="py-6 text-center text-sm text-muted-foreground"
                                         >
-                                            Aún no hay importaciones.
+                                            Aún no hay importaciones. Sube un
+                                            CSV con la plantilla de arriba para
+                                            empezar.
                                         </TableCell>
                                     </TableRow>
                                 )}

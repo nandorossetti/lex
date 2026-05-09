@@ -237,7 +237,7 @@ export default function Dashboard({
                                             colSpan={4}
                                             className="py-6 text-center text-sm text-muted-foreground"
                                         >
-                                            Sin vistas programadas.
+                                            Sin vistas en los próximos 14 días.
                                         </TableCell>
                                     </TableRow>
                                 )}
@@ -293,7 +293,8 @@ export default function Dashboard({
                                             colSpan={4}
                                             className="py-6 text-center text-sm text-muted-foreground"
                                         >
-                                            Sin tareas pendientes.
+                                            Sin tareas pendientes en este
+                                            momento.
                                         </TableCell>
                                     </TableRow>
                                 )}
@@ -365,7 +366,8 @@ export default function Dashboard({
                                                 colSpan={4}
                                                 className="py-6 text-center text-sm text-muted-foreground"
                                             >
-                                                Sin provisiones pendientes.
+                                                Sin provisiones pendientes de
+                                                cobro.
                                             </TableCell>
                                         </TableRow>
                                     )}
@@ -406,7 +408,7 @@ export default function Dashboard({
                                 <Skeleton className="h-9 w-full" />
                                 <Skeleton className="h-9 w-full" />
                                 <p className="pt-2 text-xs text-muted-foreground">
-                                    Sin documentos recientes.
+                                    Aún no se han subido documentos.
                                 </p>
                             </div>
                         ) : (
@@ -438,7 +440,7 @@ export default function Dashboard({
                                 <Skeleton className="h-9 w-full" />
                                 <Skeleton className="h-9 w-full" />
                                 <p className="pt-2 text-xs text-muted-foreground">
-                                    Sin comunicaciones recientes.
+                                    Aún no se han registrado comunicaciones.
                                 </p>
                             </div>
                         ) : (

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CasePriorityBadge } from '@/components/cases/CasePriorityBadge';
 import { CaseStatusBadge } from '@/components/cases/CaseStatusBadge';
 import { ConfidentialityBadge } from '@/components/cases/ConfidentialityBadge';
+import { EmptyState } from '@/components/empty-state';
 import Heading from '@/components/heading';
 import { PaginationLinks } from '@/components/pagination-links';
 import { PermissionGate } from '@/components/permission-gate';
@@ -363,27 +364,34 @@ function findLabel(
 function EmptyCasesState({ isFiltered }: { isFiltered: boolean }) {
     if (isFiltered) {
         return (
-            <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                <Search className="size-6" aria-hidden />
-                <p className="text-sm">
-                    Sin expedientes para los filtros aplicados.
-                </p>
-            </div>
+            <EmptyState
+                icon={<Search className="size-5" aria-hidden />}
+                title="Ningún expediente coincide con los filtros"
+                description="Prueba a cambiar la materia, el estado o el rango de fechas para ampliar la búsqueda."
+            />
         );
     }
 
     return (
-        <div className="flex flex-col items-center gap-2 text-muted-foreground">
-            <Gavel className="size-6" aria-hidden />
-            <p className="text-sm">No hay expedientes registrados todavía.</p>
-            <PermissionGate permission="cases.create">
-                <Link
-                    href="/expedientes/crear"
-                    className="text-sm font-medium underline"
-                >
-                    Crear el primero
-                </Link>
-            </PermissionGate>
-        </div>
+        <PermissionGate
+            permission="cases.create"
+            fallback={
+                <EmptyState
+                    icon={<Gavel className="size-5" aria-hidden />}
+                    title="Sin expedientes asignados"
+                    description="Cuando se te asigne un expediente, aparecerá aquí. Pide al administrador que te asigne uno o solicita permiso de creación."
+                />
+            }
+        >
+            <EmptyState
+                icon={<Gavel className="size-5" aria-hidden />}
+                title="Abre tu primer expediente"
+                description="Cada expediente es el centro de trabajo: cliente, partes, procedimiento, documentos, agenda y economía. Empieza vinculando un cliente."
+                action={{
+                    label: 'Nuevo expediente',
+                    href: '/expedientes/crear',
+                }}
+            />
+        </PermissionGate>
     );
 }

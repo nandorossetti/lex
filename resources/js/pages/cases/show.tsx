@@ -793,7 +793,10 @@ function CaseEventsTab({ events }: { events: AgendaEvent[] }) {
         return (
             <div className="rounded-md border border-dashed py-12 text-center text-sm text-muted-foreground">
                 <CalendarDays className="mx-auto mb-2 size-6" aria-hidden />
-                <p>Sin eventos registrados en este expediente.</p>
+                <p>
+                    Sin eventos en este expediente. Programa juicios, vistas o
+                    reuniones desde la pestaña Agenda del expediente.
+                </p>
             </div>
         );
     }
@@ -873,7 +876,10 @@ function CaseTasksTab({ tasks }: { tasks: TaskRow[] }) {
         return (
             <div className="rounded-md border border-dashed py-12 text-center text-sm text-muted-foreground">
                 <ListChecks className="mx-auto mb-2 size-6" aria-hidden />
-                <p>Sin tareas en este expediente.</p>
+                <p>
+                    Sin tareas en este expediente. Crea una con responsable y
+                    vencimiento para no perder plazos.
+                </p>
             </div>
         );
     }
@@ -946,7 +952,10 @@ function CaseHistoryTab({
         return (
             <div className="rounded-md border border-dashed py-12 text-center text-sm text-muted-foreground">
                 <History className="mx-auto mb-2 size-6" aria-hidden />
-                <p>Sin entradas de auditoría todavía.</p>
+                <p>
+                    Aún sin entradas de auditoría. Las acciones realizadas sobre
+                    este expediente se registrarán aquí automáticamente.
+                </p>
             </div>
         );
     }

@@ -274,7 +274,8 @@ function Section({
 function Empty() {
     return (
         <p className="rounded-md border border-dashed py-6 text-center text-xs text-muted-foreground">
-            Aún no hay registros.
+            Aún sin movimientos. Provisiones, pagos y gastos del expediente
+            aparecerán aquí.
         </p>
     );
 }

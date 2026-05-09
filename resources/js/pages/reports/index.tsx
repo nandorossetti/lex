@@ -634,7 +634,9 @@ export default function ReportsIndex({
                                     <CardContent>
                                         {reports.overdue_tasks.length === 0 ? (
                                             <p className="text-sm text-muted-foreground">
-                                                Sin tareas vencidas. 👌
+                                                Sin tareas vencidas. Buen
+                                                trabajo manteniendo los plazos
+                                                al día.
                                             </p>
                                         ) : (
                                             <TaskTable
@@ -887,7 +889,7 @@ function CasesByStatusChart({ data }: { data: ReportRowByStatus[] }) {
     if (data.length === 0) {
         return (
             <p className="py-8 text-center text-sm text-muted-foreground">
-                Sin datos.
+                Sin datos para el rango seleccionado.
             </p>
         );
     }
@@ -936,7 +938,7 @@ function CasesByLegalAreaChart({ data }: { data: ReportRowByLegalArea[] }) {
     if (data.length === 0) {
         return (
             <p className="py-8 text-center text-sm text-muted-foreground">
-                Sin datos.
+                Sin datos para el rango seleccionado.
             </p>
         );
     }
@@ -985,7 +987,7 @@ function CasesByResponsibleChart({ data }: { data: ReportRowByResponsible[] }) {
     if (data.length === 0) {
         return (
             <p className="py-8 text-center text-sm text-muted-foreground">
-                Sin datos.
+                Sin datos para el rango seleccionado.
             </p>
         );
     }

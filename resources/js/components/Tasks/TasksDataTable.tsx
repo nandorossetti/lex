@@ -212,7 +212,7 @@ export function TasksDataTable({ tasks, canComplete }: Props) {
     if (tasks.length === 0) {
         return (
             <div className="rounded-md border border-dashed py-12 text-center text-sm text-muted-foreground">
-                Sin tareas con los filtros actuales.
+                Ninguna tarea coincide con los filtros aplicados.
             </div>
         );
     }

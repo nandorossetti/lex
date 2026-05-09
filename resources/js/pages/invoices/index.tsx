@@ -1,7 +1,8 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { Plus, Receipt } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
+import { EmptyState } from '@/components/empty-state';
 import { InvoiceStatusBadge } from '@/components/finance/InvoiceStatusBadge';
 import { MoneyAmount } from '@/components/finance/MoneyAmount';
 import Heading from '@/components/heading';
@@ -146,9 +147,21 @@ export default function InvoicesIndex({
                 </div>
 
                 {invoices.data.length === 0 ? (
-                    <p className="rounded-md border border-dashed py-8 text-center text-sm text-muted-foreground">
-                        Sin facturas registradas.
-                    </p>
+                    <div className="rounded-md border border-dashed">
+                        <EmptyState
+                            icon={<Receipt className="size-5" aria-hidden />}
+                            title="Sin facturas todavía"
+                            description="Las facturas que emitas a clientes aparecerán aquí. Empieza creando una desde un expediente con provisiones o pagos asociados."
+                            action={
+                                permissions.canCreate
+                                    ? {
+                                          label: 'Nueva factura',
+                                          href: '/facturas/crear',
+                                      }
+                                    : undefined
+                            }
+                        />
+                    </div>
                 ) : (
                     <div className="rounded-md border">
                         <Table>

@@ -3,6 +3,7 @@ import { Eye, Pencil, Plus, Search, Trash2, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import { EmptyState } from '@/components/empty-state';
 import Heading from '@/components/heading';
 import { PaginationLinks } from '@/components/pagination-links';
 import { PermissionGate } from '@/components/permission-gate';
@@ -389,27 +390,34 @@ export default function ClientsIndex({ clients, filters, options }: Props) {
 function EmptyClientsState({ isFiltered }: { isFiltered: boolean }) {
     if (isFiltered) {
         return (
-            <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                <Search className="size-6" aria-hidden />
-                <p className="text-sm">
-                    No hay clientes que coincidan con los filtros aplicados.
-                </p>
-            </div>
+            <EmptyState
+                icon={<Search className="size-5" aria-hidden />}
+                title="Ningún cliente coincide con los filtros"
+                description="Prueba a ampliar el rango o limpiar los filtros aplicados."
+            />
         );
     }
 
     return (
-        <div className="flex flex-col items-center gap-2 text-muted-foreground">
-            <Users className="size-6" aria-hidden />
-            <p className="text-sm">Sin clientes registrados todavía.</p>
-            <PermissionGate permission="clients.create">
-                <Link
-                    href="/clientes/crear"
-                    className="text-sm font-medium underline"
-                >
-                    Crear el primero
-                </Link>
-            </PermissionGate>
-        </div>
+        <PermissionGate
+            permission="clients.create"
+            fallback={
+                <EmptyState
+                    icon={<Users className="size-5" aria-hidden />}
+                    title="Sin clientes registrados"
+                    description="Los clientes con los que trabaje el despacho aparecerán aquí. Solicita al administrador permisos para crear nuevos clientes."
+                />
+            }
+        >
+            <EmptyState
+                icon={<Users className="size-5" aria-hidden />}
+                title="Da de alta tu primer cliente"
+                description="Personas físicas, jurídicas o entidades. Cada cliente puede tener varios expedientes, contactos y direcciones."
+                action={{
+                    label: 'Nuevo cliente',
+                    href: '/clientes/crear',
+                }}
+            />
+        </PermissionGate>
     );
 }

@@ -47,7 +47,7 @@ export function CommunicationsTimeline({
             <div className="flex items-center justify-between">
                 <p className="text-xs text-muted-foreground">
                     {communications.length === 0
-                        ? 'Sin comunicaciones registradas todavía.'
+                        ? 'Sin comunicaciones registradas. Anota llamadas, emails o reuniones desde el botón superior.'
                         : `${communications.length} comunicación${communications.length === 1 ? '' : 'es'}`}
                 </p>
                 {permissions.canCreate && !archived && (

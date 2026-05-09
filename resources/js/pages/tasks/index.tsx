@@ -2,6 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { ListChecks, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
+import { EmptyState } from '@/components/empty-state';
 import Heading from '@/components/heading';
 import { TasksDataTable } from '@/components/Tasks/TasksDataTable';
 import { Button } from '@/components/ui/button';
@@ -192,17 +193,20 @@ export default function TasksIndex({ tasks, filters, options }: Props) {
                 </div>
 
                 {tasks.data.length === 0 ? (
-                    <div className="rounded-md border border-dashed py-16 text-center text-sm text-muted-foreground">
-                        <ListChecks
-                            className="mx-auto mb-3 size-8 text-muted-foreground"
-                            aria-hidden
+                    <div className="rounded-md border border-dashed">
+                        <EmptyState
+                            icon={<ListChecks className="size-5" aria-hidden />}
+                            title={
+                                activeFiltersCount > 0
+                                    ? 'Sin tareas para los filtros aplicados'
+                                    : 'Sin tareas pendientes'
+                            }
+                            description={
+                                activeFiltersCount > 0
+                                    ? 'Quita los filtros para ampliar la búsqueda.'
+                                    : 'Las tareas se crean desde la ficha de cada expediente para asignar trabajo con responsable y fecha límite.'
+                            }
                         />
-                        <p className="font-medium">Sin tareas</p>
-                        <p className="mt-1 text-xs">
-                            {activeFiltersCount > 0
-                                ? 'Quita los filtros aplicados para ver más tareas.'
-                                : 'Cuando se creen tareas aparecerán aquí.'}
-                        </p>
                     </div>
                 ) : (
                     <TasksDataTable

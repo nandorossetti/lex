@@ -339,7 +339,8 @@ function EmptyState({
             <div className="flex flex-col items-center gap-2 text-muted-foreground">
                 <FileText className="size-6" aria-hidden />
                 <p className="text-sm">
-                    Sin documentos que coincidan con los filtros aplicados.
+                    Ningún documento coincide con los filtros. Prueba a cambiar
+                    el tipo o el estado OCR.
                 </p>
             </div>
         );
