@@ -2,16 +2,11 @@ import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
     Archive,
     ArrowLeft,
-    Banknote,
     CalendarDays,
-    FileText,
     History,
     ListChecks,
-    MessageSquare,
     Pencil,
     Plus,
-    Scale,
-    Users,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
@@ -32,7 +27,13 @@ import { TaskPriorityBadge } from '@/components/Tasks/TaskPriorityBadge';
 import { TaskStatusBadge } from '@/components/Tasks/TaskStatusBadge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
@@ -266,64 +267,124 @@ export default function CasesShow({
                     legalAreaLabel={legalAreaLabel}
                 />
 
+                {/* Tabs: orden por mental model del abogado al abrir el
+                    expediente — qué es, quién está implicado, en qué fase
+                    judicial, qué tengo que hacer, material disponible,
+                    economía, historial.
+
+                    Full-width en desktop con `flex-1` por TabsTrigger;
+                    scroll horizontal en mobile si no caben. Sin iconos
+                    para evitar el AI tell de cada-tab-con-icono. */}
                 <Tabs defaultValue="summary" className="gap-4">
-                    <TabsList className="flex h-auto flex-wrap">
-                        <TabsTrigger value="summary">
-                            <FileText className="mr-1 size-3.5" />
+                    <TabsList className="flex h-auto w-full justify-start overflow-x-auto rounded-md p-1">
+                        <TabsTrigger
+                            value="summary"
+                            className="min-w-fit flex-1"
+                        >
                             Resumen
                         </TabsTrigger>
-                        <TabsTrigger value="parties">
-                            <Users className="mr-1 size-3.5" />
-                            Partes ({parties.length})
+                        <TabsTrigger
+                            value="parties"
+                            className="min-w-fit flex-1"
+                        >
+                            Partes
+                            {parties.length > 0 && (
+                                <span className="ml-1.5 text-muted-foreground">
+                                    {parties.length}
+                                </span>
+                            )}
                         </TabsTrigger>
-                        <TabsTrigger value="proceedings">
-                            <Scale className="mr-1 size-3.5" />
-                            Procedimiento ({proceedings.length})
+                        <TabsTrigger
+                            value="proceedings"
+                            className="min-w-fit flex-1"
+                        >
+                            Procedimiento
+                            {proceedings.length > 0 && (
+                                <span className="ml-1.5 text-muted-foreground">
+                                    {proceedings.length}
+                                </span>
+                            )}
                         </TabsTrigger>
-                        <TabsTrigger value="documents">
-                            <FileText className="mr-1 size-3.5" />
-                            Documentos
-                        </TabsTrigger>
-                        <TabsTrigger value="communications">
-                            <MessageSquare className="mr-1 size-3.5" />
-                            Comunicaciones ({communications.length})
-                        </TabsTrigger>
-                        <TabsTrigger value="calendar">
-                            <CalendarDays className="mr-1 size-3.5" />
+                        <TabsTrigger
+                            value="calendar"
+                            className="min-w-fit flex-1"
+                        >
                             Agenda
+                            {case_events.length > 0 && (
+                                <span className="ml-1.5 text-muted-foreground">
+                                    {case_events.length}
+                                </span>
+                            )}
                         </TabsTrigger>
-                        <TabsTrigger value="tasks">
-                            <ListChecks className="mr-1 size-3.5" />
+                        <TabsTrigger value="tasks" className="min-w-fit flex-1">
                             Tareas
+                            {case_tasks.length > 0 && (
+                                <span className="ml-1.5 text-muted-foreground">
+                                    {case_tasks.length}
+                                </span>
+                            )}
                         </TabsTrigger>
-                        <TabsTrigger value="finance">
-                            <Banknote className="mr-1 size-3.5" />
-                            Economía
+                        <TabsTrigger
+                            value="documents"
+                            className="min-w-fit flex-1"
+                        >
+                            Documentos
+                            {documents.length > 0 && (
+                                <span className="ml-1.5 text-muted-foreground">
+                                    {documents.length}
+                                </span>
+                            )}
                         </TabsTrigger>
-                        <TabsTrigger value="history">
-                            <History className="mr-1 size-3.5" />
+                        <TabsTrigger
+                            value="communications"
+                            className="min-w-fit flex-1"
+                        >
+                            Comunicaciones
+                            {communications.length > 0 && (
+                                <span className="ml-1.5 text-muted-foreground">
+                                    {communications.length}
+                                </span>
+                            )}
+                        </TabsTrigger>
+                        {permissions.canViewFinance && (
+                            <TabsTrigger
+                                value="finance"
+                                className="min-w-fit flex-1"
+                            >
+                                Economía
+                            </TabsTrigger>
+                        )}
+                        <TabsTrigger
+                            value="history"
+                            className="min-w-fit flex-1"
+                        >
                             Historial
                         </TabsTrigger>
                     </TabsList>
 
-                    {/* RESUMEN */}
-                    <TabsContent value="summary" className="space-y-4 pt-4">
+                    {/* RESUMEN: bloques separados con sentido editorial.
+                        - Información general: hechos esenciales (asunto,
+                          materia, fechas) — escaneable de un vistazo.
+                        - Descripción del asunto: texto libre del expediente.
+                        - Notas internas: visualmente distinto (tono más
+                          operativo, "para nosotros") sobre fondo muted. */}
+                    <TabsContent value="summary" className="space-y-6 pt-4">
                         <Card>
                             <CardHeader>
-                                <CardTitle>Datos detallados</CardTitle>
+                                <CardTitle className="text-base">
+                                    Información general
+                                </CardTitle>
+                                <CardDescription>
+                                    Datos esenciales del expediente.
+                                </CardDescription>
                             </CardHeader>
-                            <CardContent className="grid gap-4 md:grid-cols-2">
-                                {legalCase.subject && (
-                                    <Field label="Asunto detallado">
-                                        {legalCase.subject}
-                                    </Field>
-                                )}
+                            <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                                 <Field label="Materia">{legalAreaLabel}</Field>
-                                <Field label="Apertura">
+                                <Field label="Fecha de apertura">
                                     {formatDate(legalCase.opened_at)}
                                 </Field>
                                 {legalCase.closed_at && (
-                                    <Field label="Cierre">
+                                    <Field label="Fecha de cierre">
                                         {formatDate(legalCase.closed_at)}
                                     </Field>
                                 )}
@@ -332,28 +393,50 @@ export default function CasesShow({
                                         {formatDate(legalCase.archived_at)}
                                     </Field>
                                 )}
-                                {legalCase.description && (
-                                    <div className="md:col-span-2">
-                                        <p className="mb-1 text-xs font-medium text-muted-foreground uppercase">
-                                            Descripción
-                                        </p>
-                                        <p className="text-sm whitespace-pre-line">
-                                            {legalCase.description}
-                                        </p>
-                                    </div>
-                                )}
-                                {legalCase.notes && (
-                                    <div className="md:col-span-2">
-                                        <p className="mb-1 text-xs font-medium text-muted-foreground uppercase">
-                                            Notas internas
-                                        </p>
-                                        <p className="text-sm whitespace-pre-line">
-                                            {legalCase.notes}
-                                        </p>
+                                {legalCase.subject && (
+                                    <div className="md:col-span-2 lg:col-span-3">
+                                        <Field label="Asunto detallado">
+                                            {legalCase.subject}
+                                        </Field>
                                     </div>
                                 )}
                             </CardContent>
                         </Card>
+
+                        {legalCase.description && (
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle className="text-base">
+                                        Descripción del asunto
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <p className="text-sm leading-relaxed whitespace-pre-line">
+                                        {legalCase.description}
+                                    </p>
+                                </CardContent>
+                            </Card>
+                        )}
+
+                        {legalCase.notes && (
+                            <Card className="border-warning/40 bg-warning/10">
+                                <CardHeader>
+                                    <CardTitle className="text-base">
+                                        Notas internas
+                                    </CardTitle>
+                                    <CardDescription>
+                                        Visibles solo para el equipo del
+                                        despacho. No salen en exportaciones al
+                                        cliente.
+                                    </CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    <p className="text-sm leading-relaxed whitespace-pre-line">
+                                        {legalCase.notes}
+                                    </p>
+                                </CardContent>
+                            </Card>
+                        )}
                     </TabsContent>
 
                     {/* PARTES */}
