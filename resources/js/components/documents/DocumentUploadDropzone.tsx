@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
-import { FileUp, Lock, Trash2, UploadCloud } from 'lucide-react';
+import axios from 'axios';
+import { FileUp, Lock, Sparkles, Trash2, UploadCloud } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { DocumentTypeSelect } from '@/components/documents/DocumentTypeSelect';
@@ -26,6 +27,7 @@ import {
     SheetTitle,
 } from '@/components/ui/sheet';
 import { Spinner } from '@/components/ui/spinner';
+import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import type { ConfidentialityLevel } from '@/types/cases';
 import type { EnumOption } from '@/types/clients';
@@ -75,6 +77,14 @@ type FormData = {
     status: DocumentStatus | '';
     document_date: string;
     confidentiality_level: ConfidentialityLevel | '';
+    summary: string;
+    // Pre-análisis IA cuando el usuario pulsa "Analizar". Se envía al
+    // backend al subir para que el documento llegue ya en `done` sin
+    // tener que encolar otro job. No se renderiza en UI.
+    ocr_text: string;
+    // JSON serializado (Inertia useForm no admite objetos arbitrarios
+    // tipados como `unknown`). El backend hace json_decode.
+    ocr_metadata_json: string;
     file: File | null;
 };
 
@@ -136,6 +146,9 @@ export function DocumentUploadDropzone({
     const [dragActive, setDragActive] = useState(false);
     const [clientError, setClientError] = useState<string | null>(null);
     const [progress, setProgress] = useState<number | null>(null);
+    const [analyzing, setAnalyzing] = useState(false);
+    const [analyzeMessage, setAnalyzeMessage] = useState<string | null>(null);
+    const [analyzeFailed, setAnalyzeFailed] = useState(false);
 
     const initial: FormData = useMemo(
         () => ({
@@ -144,6 +157,9 @@ export function DocumentUploadDropzone({
             status: '',
             document_date: '',
             confidentiality_level: '',
+            summary: '',
+            ocr_text: '',
+            ocr_metadata_json: '',
             file: null,
         }),
         [],
@@ -195,11 +211,113 @@ export function DocumentUploadDropzone({
 
         setClientError(null);
         form.setData('file', file);
+        setAnalyzeMessage(null);
+        setAnalyzeFailed(false);
 
         // Si el título está vacío, lo prerrellenamos con el nombre del fichero.
         if (!form.data.title.trim()) {
             form.setData('title', stripExtension(file.name));
         }
+
+        // Análisis automático: lanzamos al instante. Si falla, el
+        // usuario verá un botón "Reintentar" y podrá rellenar a mano.
+        // Pasamos el archivo directamente porque form.data.file todavía
+        // no estará sincronizado en este tick.
+        void runAnalyzeWithFile(file);
+    };
+
+    const runAnalyzeWithFile = async (file: File) => {
+        setAnalyzing(true);
+        setAnalyzeMessage(null);
+        setAnalyzeFailed(false);
+
+        const fd = new globalThis.FormData();
+        fd.append('file', file);
+
+        try {
+            const { data } = await axios.post(
+                `/expedientes/${caseId}/documentos/analizar`,
+                fd,
+                { headers: { 'Content-Type': 'multipart/form-data' } },
+            );
+
+            if (data.ok === false) {
+                setAnalyzeMessage(
+                    data.message ?? 'No se pudo analizar el archivo.',
+                );
+                setAnalyzeFailed(true);
+
+                return;
+            }
+
+            applyAnalysis(data);
+            setAnalyzeMessage(
+                'Análisis aplicado. Revisa los campos antes de subir.',
+            );
+        } catch (err) {
+            const message =
+                axios.isAxiosError(err) && err.response?.data?.message
+                    ? err.response.data.message
+                    : 'No se pudo analizar el archivo. Puedes rellenar los campos a mano o reintentar.';
+            setAnalyzeMessage(message);
+            setAnalyzeFailed(true);
+        } finally {
+            setAnalyzing(false);
+        }
+    };
+
+    const applyAnalysis = (data: Record<string, unknown>) => {
+        const patch: Partial<FormData> = {};
+        const title = typeof data.title === 'string' ? data.title : '';
+        const documentType = typeof data.document_type === 'string'
+            ? (data.document_type as DocumentType)
+            : null;
+        const status = typeof data.status === 'string'
+            ? (data.status as DocumentStatus)
+            : null;
+        const documentDate = typeof data.document_date === 'string' ? data.document_date : '';
+        const summary = typeof data.summary === 'string' ? data.summary : '';
+
+        if (title && !form.data.title.trim()) {
+patch.title = title;
+}
+
+        if (documentType && !form.data.document_type) {
+patch.document_type = documentType;
+}
+
+        if (status && !form.data.status) {
+patch.status = status;
+}
+
+        if (documentDate && !form.data.document_date) {
+patch.document_date = documentDate;
+}
+
+        if (summary && !form.data.summary.trim()) {
+patch.summary = summary;
+}
+
+        (Object.entries(patch) as Array<[keyof FormData, string]>).forEach(
+            ([k, v]) => form.setData(k, v),
+        );
+
+        if (typeof data.ocr_text === 'string') {
+            form.setData('ocr_text', data.ocr_text);
+        }
+
+        form.setData(
+            'ocr_metadata_json',
+            data.metadata ? JSON.stringify(data.metadata) : '',
+        );
+    };
+
+    const runAnalyze = async () => {
+        if (!form.data.file) {
+            return;
+        }
+
+        await runAnalyzeWithFile(form.data.file);
     };
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -265,6 +383,13 @@ export function DocumentUploadDropzone({
             status: form.data.status || null,
             document_date: form.data.document_date || null,
             confidentiality_level: form.data.confidentiality_level || null,
+            summary: form.data.summary || null,
+            // Si el usuario ha pulsó "Analizar", llevamos el texto
+            // OCR y la metadata (esta última como JSON string para
+            // sobrevivir al multipart/form-data — el backend hace
+            // json_decode en el FormRequest).
+            ocr_text: form.data.ocr_text || null,
+            metadata: form.data.ocr_metadata_json || null,
             file: form.data.file,
         };
 
@@ -309,8 +434,32 @@ export function DocumentUploadDropzone({
 
                 <form
                     onSubmit={submit}
-                    className="flex flex-1 flex-col gap-4 overflow-y-auto px-4"
+                    className="relative flex flex-1 flex-col gap-4 overflow-y-auto px-4"
+                    aria-busy={analyzing}
                 >
+                    {/* Overlay durante el análisis automático. Bloquea
+                        interacciones para evitar que el usuario edite
+                        campos que la IA va a sobrescribir en un instante. */}
+                    {analyzing && (
+                        <div
+                            className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background/70 backdrop-blur-sm"
+                            role="status"
+                            aria-live="polite"
+                        >
+                            <Spinner className="size-8 text-warning" />
+                            <p className="flex items-center gap-1.5 text-sm font-medium">
+                                <Sparkles
+                                    className="size-4 text-warning"
+                                    aria-hidden
+                                />
+                                Analizando documento con IA…
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                                Esto suele tardar unos segundos.
+                            </p>
+                        </div>
+                    )}
+
                     {/* Dropzone / archivo elegido */}
                     {!file ? (
                         <div
@@ -454,6 +603,76 @@ export function DocumentUploadDropzone({
                             disableFuture
                         />
                         <InputError message={form.errors.document_date} />
+                    </div>
+
+                    {/* Aviso del análisis IA + reintentar si falla. El
+                        spinner que cubre toda la card está justo al
+                        principio de este `<form>` cuando `analyzing`. */}
+                    <div className="grid gap-2 rounded-md border border-warning/40 bg-warning/5 p-3">
+                        <div className="flex items-center justify-between gap-2">
+                            <div>
+                                <p className="flex items-center gap-1.5 text-sm font-medium">
+                                    <Sparkles
+                                        className="size-4 text-warning"
+                                        aria-hidden
+                                    />
+                                    Análisis IA
+                                </p>
+                                <p className="text-xs text-muted-foreground">
+                                    Se ejecuta automáticamente al adjuntar el
+                                    archivo. Rellena título, tipo, estado,
+                                    fecha y resumen.
+                                </p>
+                            </div>
+                            {analyzeFailed && form.data.file && (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={runAnalyze}
+                                    disabled={analyzing}
+                                >
+                                    <Sparkles
+                                        className="mr-2 size-4"
+                                        aria-hidden
+                                    />
+                                    Reintentar
+                                </Button>
+                            )}
+                        </div>
+                        {analyzeMessage && (
+                            <p
+                                className={`text-xs ${
+                                    analyzeFailed
+                                        ? 'text-destructive'
+                                        : 'text-muted-foreground'
+                                }`}
+                            >
+                                {analyzeMessage}
+                                {analyzeFailed && (
+                                    <>
+                                        {' '}
+                                        Puedes rellenar los campos a mano y
+                                        subir el documento sin análisis.
+                                    </>
+                                )}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="grid gap-2">
+                        <Label htmlFor="summary">Resumen del documento</Label>
+                        <Textarea
+                            id="summary"
+                            rows={4}
+                            value={form.data.summary}
+                            onChange={(e) =>
+                                form.setData('summary', e.target.value)
+                            }
+                            placeholder="Resumen ejecutivo del documento (editable). Si pulsas Analizar, se rellena automáticamente."
+                            maxLength={2000}
+                        />
+                        <InputError message={form.errors.summary} />
                     </div>
 
                     <Alert>

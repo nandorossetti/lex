@@ -34,6 +34,8 @@ class RolePermissionMatrixTest extends TestCase
                 'events.view', 'events.create', 'events.update', 'events.delete',
                 'tasks.view', 'tasks.create', 'tasks.update', 'tasks.assign',
                 'finance.view', 'finance.update', 'finance.issueInvoice', 'finance.cancelInvoice',
+                'lexnet.view', 'lexnet.upload', 'lexnet.acknowledge', 'lexnet.link', 'lexnet.delete',
+                'email.use',
                 'audit.view',
             ],
             UserRole::Abogado->value => [
@@ -44,6 +46,8 @@ class RolePermissionMatrixTest extends TestCase
                 'events.view', 'events.create', 'events.update',
                 'tasks.view', 'tasks.create', 'tasks.update',
                 'finance.view',
+                'lexnet.view', 'lexnet.upload', 'lexnet.acknowledge', 'lexnet.link',
+                'email.use',
             ],
             UserRole::Administrativo->value => [
                 'cases.viewAny', 'cases.view', 'cases.create', 'cases.update',
@@ -53,6 +57,8 @@ class RolePermissionMatrixTest extends TestCase
                 'events.view', 'events.create', 'events.update',
                 'tasks.view', 'tasks.create', 'tasks.update',
                 'finance.view',
+                'lexnet.view', 'lexnet.upload', 'lexnet.acknowledge', 'lexnet.link',
+                'email.use',
             ],
             UserRole::Contabilidad->value => [
                 'cases.viewAny', 'cases.view',
@@ -73,6 +79,7 @@ class RolePermissionMatrixTest extends TestCase
                 'communications.view',
                 'events.view',
                 'tasks.view',
+                'lexnet.view',
             ],
         ];
     }

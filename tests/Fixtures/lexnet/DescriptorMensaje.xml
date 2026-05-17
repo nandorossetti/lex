@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DescriptorMensaje>
+    <Identificador>LEXNET-202605-001234</Identificador>
+    <FechaHora>2026-05-08T11:24:00</FechaHora>
+    <FechaRecepcion>2026-05-09T08:15:00</FechaRecepcion>
+    <ClaseMensaje>NOTIFICACION</ClaseMensaje>
+    <Asunto>Diligencia de ordenación procedimiento ordinario 145/2026</Asunto>
+    <Organo>
+        <Codigo>2807900</Codigo>
+        <Descripcion>JUZGADO DE LO MERCANTIL Nº 1 DE MADRID</Descripcion>
+        <Sede>Madrid</Sede>
+    </Organo>
+    <Procedimiento>
+        <Tipo>Procedimiento Ordinario</Tipo>
+        <NumProc>145/2026</NumProc>
+        <NIG>28079421C20260000123</NIG>
+        <Jurisdiccion>civil</Jurisdiccion>
+    </Procedimiento>
+    <Anexos>
+        <Anexo Nombre="Diligencia.pdf" Hash="abcdef" />
+        <Anexo Nombre="Anexo_001.pdf" Hash="ffffff" />
+    </Anexos>
+</DescriptorMensaje>

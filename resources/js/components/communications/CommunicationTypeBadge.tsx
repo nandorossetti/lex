@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
+import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { CommunicationType } from '@/types/communications';
 
@@ -55,16 +56,13 @@ export function CommunicationTypeBadge({
     const text = label ?? LABEL_BY_TYPE[type] ?? type;
 
     return (
-        <span
-            data-slot="badge"
-            className={cn(
-                'inline-flex w-fit shrink-0 items-center gap-1 rounded-md border border-input bg-muted/40 px-2 py-0.5 text-xs font-medium whitespace-nowrap',
-                className,
-            )}
+        <Badge
+            variant="outline"
+            className={cn('border-input bg-muted/40', className)}
             aria-label={`Tipo: ${text}`}
         >
-            {showIcon && <Icon className="size-3" aria-hidden />}
+            {showIcon && <Icon aria-hidden />}
             {text}
-        </span>
+        </Badge>
     );
 }

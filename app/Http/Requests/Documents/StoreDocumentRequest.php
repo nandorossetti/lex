@@ -68,6 +68,23 @@ class StoreDocumentRequest extends FormRequest
     }
 
     /**
+     * El frontend envía `metadata` como string JSON dentro del
+     * multipart (los objetos arbitrarios no sobreviven a FormData
+     * sin serializar). La decodificamos aquí para que la regla
+     * `array` valide la estructura.
+     */
+    protected function prepareForValidation(): void
+    {
+        $raw = $this->input('metadata');
+        if (is_string($raw) && $raw !== '') {
+            $decoded = json_decode($raw, true);
+            $this->merge([
+                'metadata' => is_array($decoded) ? $decoded : null,
+            ]);
+        }
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function rules(): array
@@ -82,6 +99,11 @@ class StoreDocumentRequest extends FormRequest
             'status' => ['nullable', Rule::in(DocumentStatus::values())],
             'document_date' => ['nullable', 'date'],
             'confidentiality_level' => ['nullable', Rule::in(ConfidentialityLevel::values())],
+            'summary' => ['nullable', 'string', 'max:2000'],
+            // Si vienen del análisis en el form, los persistimos
+            // directos para no re-encolar el job tras subir.
+            'ocr_text' => ['nullable', 'string', 'max:500000'],
+            'metadata' => ['nullable', 'array'],
             'file' => [
                 'required',
                 'file',

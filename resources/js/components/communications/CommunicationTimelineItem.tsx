@@ -15,6 +15,45 @@ type Props = {
     onEdit?: (c: CommunicationResource) => void;
 };
 
+/**
+ * Renderiza el HTML de una comunicación dentro de un iframe sandbox.
+ * CSP estricto: sin scripts, sin fetches, sin formularios; imágenes
+ * (data, cid y remotas) y estilos inline sí. Patrón equivalente al de
+ * `email/show.tsx`.
+ *
+ * Mantenemos el `summary` en texto plano como fallback (que ya se
+ * renderiza fuera de este componente) cuando no hay HTML.
+ */
+function CommunicationHtmlBody({ html }: { html: string }) {
+    const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: cid: https: http:; style-src 'unsafe-inline'; font-src data:; media-src data: cid:;">`;
+    const baseStyles = `
+        <style>
+            html, body { margin: 0; padding: 0.75rem 1rem; }
+            body {
+                font-family: -apple-system, system-ui, sans-serif;
+                font-size: 13px;
+                line-height: 1.5;
+                color: #1a1a1a;
+                word-wrap: break-word;
+            }
+            img { max-width: 100%; height: auto; }
+            a { color: #0066cc; }
+            pre, code { white-space: pre-wrap; word-break: break-word; }
+            table { max-width: 100%; }
+        </style>
+    `;
+    const srcDoc = `<!doctype html><html><head><meta charset="utf-8">${csp}${baseStyles}</head><body>${html}</body></html>`;
+
+    return (
+        <iframe
+            title="Cuerpo del email"
+            srcDoc={srcDoc}
+            sandbox=""
+            className="min-h-[320px] w-full rounded-md border bg-card"
+        />
+    );
+}
+
 function formatDateTime(value: string | null | undefined): string {
     if (!value) {
         return '—';
@@ -83,10 +122,14 @@ export function CommunicationTimelineItem({ communication, onEdit }: Props) {
                         </p>
                     )}
 
-                    {communication.summary && (
-                        <p className="text-sm whitespace-pre-line text-muted-foreground">
-                            {communication.summary}
-                        </p>
+                    {communication.body_html ? (
+                        <CommunicationHtmlBody html={communication.body_html} />
+                    ) : (
+                        communication.summary && (
+                            <p className="text-sm whitespace-pre-line text-muted-foreground">
+                                {communication.summary}
+                            </p>
+                        )
                     )}
 
                     {communication.next_action && (

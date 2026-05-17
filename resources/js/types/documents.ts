@@ -105,6 +105,7 @@ export type DocumentResource = {
     document_date: string | null;
     ocr_status: OcrStatus;
     ocr_text?: string | null;
+    summary?: string | null;
     current_version: number;
     metadata?: DocumentMetadata | null;
     case: DocumentCaseRef | null;

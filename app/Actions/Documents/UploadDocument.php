@@ -56,6 +56,14 @@ class UploadDocument
             $skipMimes = (array) config('lex.documents.analyzer_skip_mimes', []);
             $shouldSkip = in_array($stored->mime, $skipMimes, true);
 
+            // Si el form trae `ocr_text` (análisis previo desde la UI
+            // de subida), el documento llega ya "analizado": guardamos
+            // el texto y la metadata, marcamos `done` y NO encolamos.
+            $preAnalyzedText = isset($data['ocr_text']) && is_string($data['ocr_text']) && $data['ocr_text'] !== ''
+                ? $data['ocr_text']
+                : null;
+            $preAnalyzedMetadata = is_array($data['metadata'] ?? null) ? $data['metadata'] : null;
+
             /** @var Document $document */
             $document = Document::query()->create([
                 'case_id' => $case->id,
@@ -72,12 +80,21 @@ class UploadDocument
                 'status' => $data['status'] ?? DocumentStatus::Final->value,
                 'confidentiality_level' => $data['confidentiality_level'],
                 'document_date' => $data['document_date'] ?? null,
-                'ocr_status' => $shouldSkip ? OcrStatus::Skipped->value : OcrStatus::Pending->value,
-                'ocr_text' => null,
+                'summary' => $data['summary'] ?? null,
+                'ocr_status' => $preAnalyzedText !== null
+                    ? OcrStatus::Done->value
+                    : ($shouldSkip ? OcrStatus::Skipped->value : OcrStatus::Pending->value),
+                'ocr_text' => $preAnalyzedText,
                 'current_version' => 1,
-                'metadata' => [
-                    'document_uuid' => $documentUuid,
-                ],
+                'metadata' => array_merge(
+                    ['document_uuid' => $documentUuid],
+                    // Solo aceptamos las claves whitelisted del
+                    // analyzer (fechas, importes, partes_count,
+                    // suggested_type, summary). El controller backend
+                    // ya las filtra al re-analizar; al sembrarlas en
+                    // creación aplicamos la misma whitelist.
+                    self::filterAnalyzerMetadata($preAnalyzedMetadata),
+                ),
             ]);
 
             /** @var DocumentVersion $version */
@@ -108,11 +125,32 @@ class UploadDocument
                 $user->getKey(),
             );
 
-            if (! $shouldSkip) {
+            // Solo encolamos si el documento NO viene ya analizado
+            // desde el form (caso normal: subida sin pulsar "Analizar").
+            if (! $shouldSkip && $preAnalyzedText === null) {
                 AnalyzeDocumentJob::dispatch($version->id);
             }
 
             return $document->fresh(['versions', 'case', 'uploader']) ?? $document;
         });
+    }
+
+    /**
+     * Whitelist de claves aceptadas en `metadata` cuando vienen del
+     * análisis en el form. Coincide con
+     * `AnalyzeDocumentJob::ALLOWED_METADATA_KEYS`.
+     *
+     * @param  array<string, mixed>|null  $metadata
+     * @return array<string, mixed>
+     */
+    private static function filterAnalyzerMetadata(?array $metadata): array
+    {
+        if ($metadata === null) {
+            return [];
+        }
+
+        $allowed = ['fechas', 'importes', 'partes_count', 'suggested_type', 'summary', 'title', 'suggested_status', 'document_date'];
+
+        return array_intersect_key($metadata, array_flip($allowed));
     }
 }

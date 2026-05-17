@@ -49,6 +49,7 @@ export type CommunicationResource = {
     occurred_at: string | null;
     subject: string | null;
     summary: string | null;
+    body_html: string | null;
     next_action: string | null;
     user: CommunicationUserRef | null;
     contact: CommunicationContactRef | null;

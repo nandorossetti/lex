@@ -13,6 +13,11 @@ import { useMemo, useState } from 'react';
 import { CasePartiesTable } from '@/components/cases/CasePartiesTable';
 import { CasePartyForm } from '@/components/cases/CasePartyForm';
 import { CaseSummaryCard } from '@/components/cases/CaseSummaryCard';
+import {
+    CaseTimeline
+    
+} from '@/components/cases/CaseTimeline';
+import type {CaseTimelineItem} from '@/components/cases/CaseTimeline';
 import { ProceedingForm } from '@/components/cases/ProceedingForm';
 import { CommunicationsTimeline } from '@/components/communications/CommunicationsTimeline';
 import { ConfirmDialog } from '@/components/confirm-dialog';
@@ -91,6 +96,7 @@ type Props = {
     case_tasks?: TaskRow[];
     case_audit_log?: CaseAuditLogEntry[];
     economy?: CaseEconomy | null;
+    timeline?: CaseTimelineItem[];
 };
 
 function findLabel(value: string, options: EnumOption[]): string {
@@ -121,6 +127,7 @@ export default function CasesShow({
     case_tasks = [],
     case_audit_log = [],
     economy = null,
+    timeline = [],
 }: Props) {
     const { can } = usePermissions();
     const breadcrumbs: BreadcrumbItem[] = [
@@ -284,6 +291,17 @@ export default function CasesShow({
                             Resumen
                         </TabsTrigger>
                         <TabsTrigger
+                            value="timeline"
+                            className="min-w-fit flex-1"
+                        >
+                            Timeline
+                            {timeline.length > 0 && (
+                                <span className="ml-1.5 text-muted-foreground">
+                                    {timeline.length}
+                                </span>
+                            )}
+                        </TabsTrigger>
+                        <TabsTrigger
                             value="parties"
                             className="min-w-fit flex-1"
                         >
@@ -437,6 +455,16 @@ export default function CasesShow({
                                 </CardContent>
                             </Card>
                         )}
+                    </TabsContent>
+
+                    {/* TIMELINE: línea de tiempo unificada con todo lo que
+                        ha pasado en el expediente (documentos, agenda,
+                        tareas, comunicaciones, hitos procesales y, si
+                        procede, movimientos económicos). Pensada para
+                        responder "qué ha pasado y cuándo" sin saltar entre
+                        pestañas. */}
+                    <TabsContent value="timeline" className="pt-4">
+                        <CaseTimeline items={timeline} />
                     </TabsContent>
 
                     {/* PARTES */}

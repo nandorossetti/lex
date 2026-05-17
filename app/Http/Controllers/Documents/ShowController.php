@@ -93,6 +93,13 @@ class ShowController extends Controller
             'ocr_status' => $document->ocr_status instanceof OcrStatus
                 ? $document->ocr_status->value
                 : (string) $document->ocr_status,
+            // Resumen editable del documento (lo rellena la IA al
+            // analizar, o el usuario en el form de subida). NO se
+            // envía `ocr_text` al frontend — solo se usa server-side
+            // para búsqueda full-text.
+            'summary' => $document->summary,
+            // Sugerencias de la IA (fechas, importes, partes, suggested_type).
+            'metadata' => $document->metadata,
             'current_version' => (int) $document->current_version,
             'case' => $document->case ? [
                 'id' => $document->case->id,

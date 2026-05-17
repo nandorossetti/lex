@@ -43,6 +43,13 @@ class RolesAndPermissionsSeeder extends Seeder
             // Finance
             'finance.view', 'finance.update', 'finance.issueInvoice', 'finance.cancelInvoice',
 
+            // LexNET — bandeja de notificaciones (importación ZIP manual).
+            'lexnet.view', 'lexnet.upload', 'lexnet.acknowledge',
+            'lexnet.link', 'lexnet.delete',
+
+            // Email IMAP — sincronización por usuario.
+            'email.use',
+
             // Cross-cutting
             'audit.view', 'users.manage', 'settings.manage',
         ];
@@ -66,6 +73,8 @@ class RolesAndPermissionsSeeder extends Seeder
                 'events.view', 'events.create', 'events.update', 'events.delete',
                 'tasks.view', 'tasks.create', 'tasks.update', 'tasks.assign',
                 'finance.view', 'finance.update', 'finance.issueInvoice', 'finance.cancelInvoice',
+                'lexnet.view', 'lexnet.upload', 'lexnet.acknowledge', 'lexnet.link', 'lexnet.delete',
+                'email.use',
                 'audit.view',
             ],
             UserRole::Abogado->value => [
@@ -76,6 +85,8 @@ class RolesAndPermissionsSeeder extends Seeder
                 'events.view', 'events.create', 'events.update',
                 'tasks.view', 'tasks.create', 'tasks.update',
                 'finance.view',
+                'lexnet.view', 'lexnet.upload', 'lexnet.acknowledge', 'lexnet.link',
+                'email.use',
             ],
             UserRole::Administrativo->value => [
                 'cases.viewAny', 'cases.view', 'cases.create', 'cases.update',
@@ -85,6 +96,8 @@ class RolesAndPermissionsSeeder extends Seeder
                 'events.view', 'events.create', 'events.update',
                 'tasks.view', 'tasks.create', 'tasks.update',
                 'finance.view',
+                'lexnet.view', 'lexnet.upload', 'lexnet.acknowledge', 'lexnet.link',
+                'email.use',
             ],
             UserRole::Contabilidad->value => [
                 'cases.viewAny', 'cases.view',
@@ -106,6 +119,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 'communications.view',
                 'events.view',
                 'tasks.view',
+                'lexnet.view',
             ],
         ];
     }

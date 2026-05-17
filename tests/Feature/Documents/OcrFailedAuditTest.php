@@ -63,6 +63,13 @@ class OcrFailedAuditTest extends TestCase
 
                 throw new RuntimeException('Anthropic devolvió HTTP 500');
             }
+
+            public function analyzeBinary(string $binary, string $mimeType): DocumentAnalysisResult
+            {
+                $this->calls++;
+
+                throw new RuntimeException('Anthropic devolvió HTTP 500');
+            }
         };
 
         $this->app->instance(DocumentAnalysisServiceInterface::class, $analyzer);

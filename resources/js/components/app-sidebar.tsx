@@ -1,13 +1,14 @@
 import { Link } from '@inertiajs/react';
 import {
-    BarChart3,
     Banknote,
     BookOpen,
     CalendarDays,
     ClipboardList,
     Gavel,
+    Inbox,
     Landmark,
     LayoutGrid,
+    Mail,
     Search,
     Settings,
     ShieldCheck,
@@ -72,9 +73,16 @@ const mainNavItems: NavItem[] = [
         icon: Search,
     },
     {
-        title: 'Informes',
-        href: '/informes',
-        icon: BarChart3,
+        title: 'Email',
+        href: '/email',
+        icon: Mail,
+        permission: 'email.use',
+    },
+    {
+        title: 'LexNET',
+        href: '/lexnet',
+        icon: Inbox,
+        permission: 'lexnet.view',
     },
     {
         title: 'Importaciones',

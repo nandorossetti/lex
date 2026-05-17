@@ -185,4 +185,16 @@ class SpyAnalyzer implements DocumentAnalysisServiceInterface
             confidence: 1.0,
         );
     }
+
+    public function analyzeBinary(string $binary, string $mimeType): DocumentAnalysisResult
+    {
+        $this->calls++;
+
+        return new DocumentAnalysisResult(
+            text: 'spy-text',
+            metadata: [],
+            suggestedType: null,
+            confidence: 1.0,
+        );
+    }
 }

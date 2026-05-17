@@ -51,6 +51,17 @@ class AnalyzeDocumentJob implements ShouldQueue
         'importes',
         'partes_count',
         'suggested_type',
+        // Resumen ejecutivo redactado por la IA. No contiene PII por
+        // diseño del prompt — describe el tipo de documento, partes y
+        // hechos relevantes en lenguaje claro, sin DNIs ni direcciones.
+        'summary',
+        // Título corto descriptivo sugerido por la IA.
+        'title',
+        // Estado sugerido (borrador, final, firmado, presentado…).
+        'suggested_status',
+        // Fecha principal ISO elegida por la IA (no la primera de
+        // `fechas`, que puede ser una cita histórica de norma legal).
+        'document_date',
     ];
 
     public function __construct(public int $documentVersionId) {}

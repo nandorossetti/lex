@@ -80,6 +80,28 @@ enum AuditAction: string
     case InvoiceIssued = 'invoice.issued';
     case InvoiceCancelled = 'invoice.cancelled';
 
+    // Email — sincronización IMAP por usuario.
+    case EmailAccountCreated = 'email_account.created';
+    case EmailAccountUpdated = 'email_account.updated';
+    case EmailAccountDeleted = 'email_account.deleted';
+    case EmailAccountTested = 'email_account.tested';
+    case EmailSynced = 'email.synced';
+    case EmailLinkedToCase = 'email.linked_to_case';
+    case EmailIgnored = 'email.ignored';
+    case EmailMarkedRead = 'email.marked_read';
+    case EmailMarkedUnread = 'email.marked_unread';
+    case EmailDeleted = 'email.deleted';
+    case EmailAttachmentDownloaded = 'email.attachment_downloaded';
+
+    // LexNET — bandeja de notificaciones (importación ZIP manual).
+    case LexnetUploaded = 'lexnet.uploaded';
+    case LexnetAcknowledged = 'lexnet.acknowledged';
+    case LexnetLinkedToCase = 'lexnet.linked_to_case';
+    case LexnetUnlinked = 'lexnet.unlinked';
+    case LexnetArchived = 'lexnet.archived';
+    case LexnetFileDownloaded = 'lexnet.file_downloaded';
+    case LexnetDeleted = 'lexnet.deleted';
+
     // Misc
     case ExportCreated = 'export.created';
     case ImportCreated = 'import.created';
@@ -142,6 +164,24 @@ enum AuditAction: string
             self::InvoiceCreated => 'Factura creada',
             self::InvoiceIssued => 'Factura emitida',
             self::InvoiceCancelled => 'Factura anulada',
+            self::EmailAccountCreated => 'Cuenta de email añadida',
+            self::EmailAccountUpdated => 'Cuenta de email actualizada',
+            self::EmailAccountDeleted => 'Cuenta de email eliminada',
+            self::EmailAccountTested => 'Conexión IMAP probada',
+            self::EmailSynced => 'Sincronización IMAP ejecutada',
+            self::EmailLinkedToCase => 'Email vinculado a expediente',
+            self::EmailIgnored => 'Email marcado como ignorado',
+            self::EmailMarkedRead => 'Email marcado como leído',
+            self::EmailMarkedUnread => 'Email marcado como no leído',
+            self::EmailDeleted => 'Email eliminado del servidor',
+            self::EmailAttachmentDownloaded => 'Adjunto de email descargado',
+            self::LexnetUploaded => 'Notificación LexNET importada',
+            self::LexnetAcknowledged => 'Acuse de LexNET registrado',
+            self::LexnetLinkedToCase => 'LexNET vinculada a expediente',
+            self::LexnetUnlinked => 'LexNET desvinculada',
+            self::LexnetArchived => 'LexNET archivada',
+            self::LexnetFileDownloaded => 'Archivo de LexNET descargado',
+            self::LexnetDeleted => 'Notificación LexNET eliminada',
             self::ExportCreated => 'Exportación generada',
             self::ImportCreated => 'Importación creada',
             self::ImportExecuted => 'Importación ejecutada',

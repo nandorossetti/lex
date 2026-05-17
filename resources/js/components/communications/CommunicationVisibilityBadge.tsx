@@ -1,6 +1,7 @@
 import { Eye, Lock, UserCheck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
+import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { CommunicationVisibility } from '@/types/communications';
 
@@ -18,8 +19,8 @@ const LABEL_BY_VIS: Record<CommunicationVisibility, string> = {
 
 const CLASS_BY_VIS: Record<CommunicationVisibility, string> = {
     interna: 'border-input bg-muted text-muted-foreground',
-    cliente: 'border-info/40 bg-info/10 text-info   ',
-    confidencial: 'border-destructive/40 bg-destructive/10 text-destructive   ',
+    cliente: 'border-info/40 bg-info/10 text-info',
+    confidencial: 'border-destructive/40 bg-destructive/10 text-destructive',
 };
 
 type Props = {
@@ -37,18 +38,13 @@ export function CommunicationVisibilityBadge({
     const label = LABEL_BY_VIS[visibility] ?? visibility;
 
     return (
-        <span
-            data-slot="badge"
-            className={cn(
-                'inline-flex w-fit shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap',
-                CLASS_BY_VIS[visibility] ??
-                    'border-input text-muted-foreground',
-                className,
-            )}
+        <Badge
+            variant="outline"
+            className={cn(CLASS_BY_VIS[visibility], className)}
             aria-label={`Visibilidad: ${label}`}
         >
-            {showIcon && <Icon className="size-3" aria-hidden />}
+            {showIcon && <Icon aria-hidden />}
             {label}
-        </span>
+        </Badge>
     );
 }

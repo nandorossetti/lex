@@ -370,3 +370,48 @@ El adaptador Claude usa `Log::channel('anthropic')->...` para todas sus trazas. 
 
 - Si Anthropic publica nuevos endpoints o cambia la estructura de respuesta, revisar la lista de patrones a redactar.
 - Cuando se firme el DPA y se active el analizador en producción, verificar manualmente con un documento sintético que la redacción funciona en runtime.
+
+
+## ADR-0018 — webklex/php-imap para sincronización de email
+
+Fecha: 2026-05-10
+Estado: Aceptada
+Responsable: Backend / Lex Team
+
+### Contexto
+
+El módulo de Email permite a cada usuario conectar su cuenta IMAP (Gmail con app password, Outlook IMAP, hosting estándar) y vincular emails individuales a expedientes. Necesitamos un cliente IMAP en PHP capaz de:
+
+- Conectar con TLS/SSL.
+- Listar UIDs de INBOX, recuperar headers, cuerpo y adjuntos.
+- Decodificar MIME multipart, encodings (base64, quoted-printable) y charsets.
+- Compatibilidad Gmail (app passwords) y Outlook IMAP.
+
+### Decisión
+
+Adoptar **webklex/php-imap ^6.2** como cliente IMAP del módulo. La librería:
+
+- No requiere la extensión nativa **ext-imap** (no garantizada en macOS Herd ni en muchos contenedores Docker).
+- Es PHP puro y mantiene compatibilidad con PHP 8.3.
+- Tiene API limpia (Client → Folder → Message → Attachment) ya integrada con Laravel.
+- Soporte explícito Gmail/Outlook IMAP/cualquier hosting IMAP estándar.
+
+### Alternativas consideradas
+
+- **ext-imap nativa**: rechazada por requerir compilación contra libc-client en cada entorno y por estar marcada como deprecation candidate en algunos paquetes de PHP.
+- **Implementar IMAP a mano** (RFC 3501): rechazada por coste de tiempo, parsing MIME complejo y riesgo de bugs sutiles en codings y attachments.
+- **OAuth Gmail (Google API)**: registrada como Fase futura; requiere homologación scope sensible y dominio verificado en Google Cloud Console.
+
+### Consecuencias
+
+- Una dependencia nueva (~1.2 MB instalada) sin extensiones PHP exóticas.
+- Las contraseñas IMAP del usuario viven cifradas en BBDD (cast `encrypted` Laravel).
+- El modo de sync es **manual** (CLAUDE.md sec. 23 → automatización en Fase posterior).
+- Conexiones IMAP se cierran tras cada operación (no pool persistente).
+
+### Seguimiento
+
+- Si la fase OAuth Gmail llega, abstraer la lógica de cliente detrás de una interfaz `MailboxClientInterface` para que IMAP y Gmail-OAuth compartan llamadas.
+- Vigilar avisos de seguridad de webklex/php-imap (Composer audit).
+- Si en algún momento Google fuerza OAuth (deshabilitando login con app passwords), levantar bandera y migrar a OAuth.
+

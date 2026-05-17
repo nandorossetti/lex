@@ -9,6 +9,9 @@ type Props = {
     mimeType: string;
     canDownload?: boolean;
     className?: string;
+    /** Versión a previsualizar. Omitir o pasar `currentVersion` sirve la actual. */
+    version?: number;
+    currentVersion?: number;
 };
 
 function isPdf(mime: string): boolean {
@@ -35,9 +38,18 @@ export function DocumentPreview({
     mimeType,
     canDownload = true,
     className,
+    version,
+    currentVersion,
 }: Props) {
-    const previewUrl = `/documentos/${documentId}/preview`;
-    const downloadUrl = `/documentos/${documentId}/descargar`;
+    // El query `?version=N` deja al backend servir el binario de esa
+    // versión. Si coincide con la actual o no se pasa, omitimos el
+    // param para mantener URLs limpias en el caso común.
+    const versionQuery =
+        version !== undefined && version !== currentVersion
+            ? `?version=${version}`
+            : '';
+    const previewUrl = `/documentos/${documentId}/preview${versionQuery}`;
+    const downloadUrl = `/documentos/${documentId}/descargar${versionQuery}`;
 
     if (isPdf(mimeType)) {
         return (

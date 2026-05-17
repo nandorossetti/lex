@@ -1,5 +1,6 @@
 import { CheckCircle2, Clock, MinusCircle, TriangleAlert } from 'lucide-react';
 
+import { Badge } from '@/components/ui/badge';
 import { Spinner } from '@/components/ui/spinner';
 import {
     Tooltip,
@@ -66,18 +67,14 @@ export function OcrStatusBadge({ status, showIcon = true, className }: Props) {
     })();
 
     const badge = (
-        <span
-            data-slot="badge"
-            className={cn(
-                'inline-flex w-fit shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap',
-                CLASSES[status] ?? 'border-input text-muted-foreground',
-                className,
-            )}
+        <Badge
+            variant="outline"
+            className={cn(CLASSES[status], className)}
             aria-label={`Estado OCR: ${label}`}
         >
             {iconNode}
             <span>OCR · {label}</span>
-        </span>
+        </Badge>
     );
 
     if (!tooltip) {

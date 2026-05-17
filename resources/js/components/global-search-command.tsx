@@ -1,5 +1,12 @@
 import { router } from '@inertiajs/react';
-import { FileText, Gavel, MessageSquare, Search, Users } from 'lucide-react';
+import {
+    ArrowRight,
+    FileText,
+    Gavel,
+    MessageSquare,
+    Search,
+    Users,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import {
@@ -14,10 +21,13 @@ import {
 import type { SearchAutocompleteResults } from '@/types/search';
 
 /**
- * Comando global Ctrl+K. Llama a /buscar.json con debounce 300ms y muestra
- * resultados agrupados por categoría. Al seleccionar uno, navega a su ruta.
+ * Buscador global accesible desde Ctrl/⌘+K y desde el botón del
+ * topbar (`GlobalSearchTrigger` despacha `lex:open-global-search`).
  *
- * El servidor ya filtra por permisos: si un caso no debería verse, no aparece.
+ * Tiempo real con debounce de 200 ms sobre `/buscar.json`. El backend
+ * ya filtra por permisos así que aquí solo agrupamos. La presentación
+ * es deliberadamente concisa: una línea por resultado, icono pequeño,
+ * número o asunto en primer plano y contexto en muted.
  */
 export function GlobalSearchCommand() {
     const [open, setOpen] = useState(false);
@@ -25,9 +35,10 @@ export function GlobalSearchCommand() {
     const [results, setResults] = useState<SearchAutocompleteResults | null>(
         null,
     );
+    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        const handler = (event: KeyboardEvent) => {
+        const onKey = (event: KeyboardEvent) => {
             if (
                 (event.metaKey || event.ctrlKey) &&
                 event.key.toLowerCase() === 'k'
@@ -35,26 +46,27 @@ export function GlobalSearchCommand() {
                 event.preventDefault();
                 setOpen((prev) => !prev);
             }
-
-            if (event.key === 'Escape' && open) {
-                setOpen(false);
-            }
         };
-        window.addEventListener('keydown', handler);
+        const onOpen = () => setOpen(true);
 
-        return () => window.removeEventListener('keydown', handler);
-    }, [open]);
+        window.addEventListener('keydown', onKey);
+        window.addEventListener('lex:open-global-search', onOpen);
+
+        return () => {
+            window.removeEventListener('keydown', onKey);
+            window.removeEventListener('lex:open-global-search', onOpen);
+        };
+    }, []);
 
     useEffect(() => {
         const trimmed = query.trim();
         let cancelled = false;
 
         if (trimmed.length < 2) {
-            // Limpia con un microtick para evitar el set síncrono en el body
-            // del effect (regla react-hooks/set-state-in-effect).
             const t = window.setTimeout(() => {
                 if (!cancelled) {
                     setResults(null);
+                    setLoading(false);
                 }
             }, 0);
 
@@ -64,7 +76,18 @@ export function GlobalSearchCommand() {
             };
         }
 
+        // Diferimos el setLoading a un microtask: React Compiler
+        // rechaza setState síncrono dentro de useEffect.
+        const startedAt = Date.now();
+        Promise.resolve().then(() => {
+            if (!cancelled) {
+                setLoading(true);
+            }
+        });
+
         const timer = window.setTimeout(async () => {
+            void startedAt;
+
             try {
                 const response = await fetch(
                     `/buscar.json?q=${encodeURIComponent(trimmed)}`,
@@ -92,8 +115,12 @@ export function GlobalSearchCommand() {
                 if (!cancelled) {
                     setResults(null);
                 }
+            } finally {
+                if (!cancelled) {
+                    setLoading(false);
+                }
             }
-        }, 300);
+        }, 200);
 
         return () => {
             cancelled = true;
@@ -101,112 +128,145 @@ export function GlobalSearchCommand() {
         };
     }, [query]);
 
+    useEffect(() => {
+        if (!open) {
+            const t = window.setTimeout(() => {
+                setQuery('');
+                setResults(null);
+            }, 150);
+
+            return () => window.clearTimeout(t);
+        }
+
+        return undefined;
+    }, [open]);
+
     function navigate(path: string) {
         setOpen(false);
         router.visit(path);
     }
+
+    const hasAnyResult =
+        results !== null &&
+        (results.cases.length > 0 ||
+            results.clients.length > 0 ||
+            results.documents.length > 0 ||
+            results.communications.length > 0);
 
     return (
         <CommandDialog
             open={open}
             onOpenChange={setOpen}
             title="Búsqueda global"
-            description="Ctrl+K para abrir. Busca expedientes, clientes, documentos y comunicaciones."
+            description="Busca expedientes, clientes, documentos y comunicaciones."
         >
             <CommandInput
-                placeholder="Número, cliente, DNI, juzgado, contenido..."
+                placeholder="Nº expediente, cliente, DNI, juzgado, asunto…"
                 value={query}
                 onValueChange={setQuery}
             />
-            <CommandList>
+            <CommandList className="max-h-[440px]">
                 <CommandEmpty>
                     {query.trim().length < 2
                         ? 'Escribe al menos 2 caracteres'
-                        : 'Sin resultados.'}
+                        : loading
+                          ? 'Buscando…'
+                          : 'Sin resultados.'}
                 </CommandEmpty>
 
                 {results && results.cases.length > 0 && (
-                    <>
-                        <CommandGroup heading="Expedientes">
-                            {results.cases.map((c) => (
-                                <CommandItem
-                                    key={`case-${c.id}`}
-                                    onSelect={() =>
-                                        navigate(`/expedientes/${c.id}`)
-                                    }
-                                >
-                                    <Gavel />
-                                    <span className="font-medium">
-                                        {c.number}
-                                    </span>
-                                    <span className="text-muted-foreground">
-                                        {c.title ?? '(sin título)'}
-                                    </span>
-                                </CommandItem>
-                            ))}
-                        </CommandGroup>
-                        <CommandSeparator />
-                    </>
+                    <CommandGroup heading="Expedientes">
+                        {results.cases.map((c) => (
+                            <CommandItem
+                                key={`case-${c.id}`}
+                                value={`case-${c.id}-${c.number}-${c.title ?? ''}`}
+                                onSelect={() =>
+                                    navigate(`/expedientes/${c.id}`)
+                                }
+                            >
+                                <Gavel />
+                                <span className="font-mono text-xs">
+                                    {c.number}
+                                </span>
+                                <span className="truncate text-muted-foreground">
+                                    {c.title ?? '(sin título)'}
+                                </span>
+                            </CommandItem>
+                        ))}
+                    </CommandGroup>
                 )}
+
+                {results &&
+                    results.cases.length > 0 &&
+                    results.clients.length > 0 && <CommandSeparator />}
 
                 {results && results.clients.length > 0 && (
-                    <>
-                        <CommandGroup heading="Clientes">
-                            {results.clients.map((c) => (
-                                <CommandItem
-                                    key={`client-${c.id}`}
-                                    onSelect={() =>
-                                        navigate(`/clientes/${c.id}`)
-                                    }
-                                >
-                                    <Users />
-                                    <span>{c.display_name}</span>
-                                </CommandItem>
-                            ))}
-                        </CommandGroup>
-                        <CommandSeparator />
-                    </>
+                    <CommandGroup heading="Clientes">
+                        {results.clients.map((c) => (
+                            <CommandItem
+                                key={`client-${c.id}`}
+                                value={`client-${c.id}-${c.display_name}`}
+                                onSelect={() => navigate(`/clientes/${c.id}`)}
+                            >
+                                <Users />
+                                <span className="truncate">
+                                    {c.display_name}
+                                </span>
+                            </CommandItem>
+                        ))}
+                    </CommandGroup>
                 )}
 
+                {results &&
+                    results.clients.length > 0 &&
+                    results.documents.length > 0 && <CommandSeparator />}
+
                 {results && results.documents.length > 0 && (
-                    <>
-                        <CommandGroup heading="Documentos">
-                            {results.documents.map((d) => (
-                                <CommandItem
-                                    key={`doc-${d.id}`}
-                                    onSelect={() =>
-                                        navigate(`/documentos/${d.id}`)
-                                    }
-                                >
-                                    <FileText />
-                                    <span>{d.title}</span>
-                                    {d.case_number && (
-                                        <span className="text-muted-foreground">
-                                            {d.case_number}
-                                        </span>
-                                    )}
-                                </CommandItem>
-                            ))}
-                        </CommandGroup>
-                        <CommandSeparator />
-                    </>
+                    <CommandGroup heading="Documentos">
+                        {results.documents.map((d) => (
+                            <CommandItem
+                                key={`doc-${d.id}`}
+                                value={`doc-${d.id}-${d.title}`}
+                                onSelect={() =>
+                                    navigate(`/documentos/${d.id}`)
+                                }
+                            >
+                                <FileText />
+                                <span className="truncate">{d.title}</span>
+                                {d.case_number && (
+                                    <span className="ml-auto font-mono text-xs text-muted-foreground">
+                                        {d.case_number}
+                                    </span>
+                                )}
+                            </CommandItem>
+                        ))}
+                    </CommandGroup>
                 )}
+
+                {results &&
+                    results.documents.length > 0 &&
+                    results.communications.length > 0 && <CommandSeparator />}
 
                 {results && results.communications.length > 0 && (
                     <CommandGroup heading="Comunicaciones">
                         {results.communications.map((c) => (
                             <CommandItem
                                 key={`comm-${c.id}`}
-                                onSelect={() =>
-                                    c.case_number
-                                        ? navigate(`/buscar?q=${query}`)
-                                        : null
-                                }
+                                value={`comm-${c.id}-${c.subject ?? ''}`}
+                                onSelect={() => {
+                                    if (c.case_number) {
+                                        navigate(
+                                            `/buscar?q=${encodeURIComponent(query)}`,
+                                        );
+                                    }
+                                }}
                             >
                                 <MessageSquare />
-                                <span>{c.subject ?? '(sin asunto)'}</span>
+                                <span className="truncate">
+                                    {c.subject ?? '(sin asunto)'}
+                                </span>
                                 {c.case_number && (
-                                    <span className="text-muted-foreground">
+                                    <span className="ml-auto font-mono text-xs text-muted-foreground">
                                         {c.case_number}
                                     </span>
                                 )}
@@ -215,13 +275,24 @@ export function GlobalSearchCommand() {
                     </CommandGroup>
                 )}
 
-                <CommandSeparator />
-                <CommandGroup heading="Ir a">
-                    <CommandItem onSelect={() => navigate('/buscar')}>
-                        <Search />
-                        Ver todos los resultados de “{query}”
-                    </CommandItem>
-                </CommandGroup>
+                {hasAnyResult && <CommandSeparator />}
+
+                {query.trim().length >= 2 && (
+                    <CommandGroup>
+                        <CommandItem
+                            value="see-all"
+                            onSelect={() =>
+                                navigate(
+                                    `/buscar?q=${encodeURIComponent(query)}`,
+                                )
+                            }
+                        >
+                            <Search />
+                            <span>Ver todos los resultados</span>
+                            <ArrowRight className="ml-auto opacity-50" />
+                        </CommandItem>
+                    </CommandGroup>
+                )}
             </CommandList>
         </CommandDialog>
     );

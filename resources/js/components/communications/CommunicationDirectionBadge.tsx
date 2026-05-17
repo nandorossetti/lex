@@ -1,6 +1,7 @@
 import { ArrowDownLeft, ArrowUpRight, RotateCcw } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
+import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { CommunicationDirection } from '@/types/communications';
 
@@ -17,8 +18,8 @@ const LABEL_BY_DIRECTION: Record<CommunicationDirection, string> = {
 };
 
 const CLASS_BY_DIRECTION: Record<CommunicationDirection, string> = {
-    entrante: 'border-success/40 bg-success/10 text-success   ',
-    saliente: 'border-info/40 bg-info/10 text-info   ',
+    entrante: 'border-success/40 bg-success/10 text-success',
+    saliente: 'border-info/40 bg-info/10 text-info',
     interna: 'border-input bg-muted text-muted-foreground',
 };
 
@@ -37,18 +38,13 @@ export function CommunicationDirectionBadge({
     const label = LABEL_BY_DIRECTION[direction] ?? direction;
 
     return (
-        <span
-            data-slot="badge"
-            className={cn(
-                'inline-flex w-fit shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap',
-                CLASS_BY_DIRECTION[direction] ??
-                    'border-input text-muted-foreground',
-                className,
-            )}
+        <Badge
+            variant="outline"
+            className={cn(CLASS_BY_DIRECTION[direction], className)}
             aria-label={`Dirección: ${label}`}
         >
-            {showIcon && <Icon className="size-3" aria-hidden />}
+            {showIcon && <Icon aria-hidden />}
             {label}
-        </span>
+        </Badge>
     );
 }

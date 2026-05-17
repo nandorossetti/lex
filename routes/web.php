@@ -10,13 +10,15 @@ use App\Http\Controllers\Communications;
 use App\Http\Controllers\Courts;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Documents;
+use App\Http\Controllers\Email;
+use App\Http\Controllers\EmailAccounts;
 use App\Http\Controllers\DocumentVersions;
 use App\Http\Controllers\Events;
 use App\Http\Controllers\Finance;
 use App\Http\Controllers\Imports;
+use App\Http\Controllers\Lexnet;
 use App\Http\Controllers\Notifications;
 use App\Http\Controllers\Proceedings;
-use App\Http\Controllers\Reports;
 use App\Http\Controllers\Search;
 use App\Http\Controllers\Tasks;
 use Illuminate\Support\Facades\Route;
@@ -146,6 +148,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->whereNumber('case')
         ->middleware('throttle:20,1')
         ->name('documents.store');
+    Route::post('expedientes/{case}/documentos/analizar', Documents\AnalyzeUploadController::class)
+        ->whereNumber('case')
+        ->middleware('throttle:10,1')
+        ->name('documents.analyze-upload');
     Route::get('documentos/{document}', Documents\ShowController::class)
         ->whereNumber('document')
         ->middleware('throttle:60,1')
@@ -158,6 +164,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->whereNumber('document')
         ->middleware('throttle:60,1')
         ->name('documents.preview');
+    Route::post('documentos/{document}/analizar', Documents\ReanalyzeController::class)
+        ->whereNumber('document')
+        ->middleware('throttle:30,1')
+        ->name('documents.reanalyze');
     Route::delete('documentos/{document}', Documents\DestroyController::class)
         ->whereNumber('document')
         ->middleware('throttle:10,1')
@@ -327,7 +337,105 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('buscar.json', Search\AutocompleteController::class)
         ->middleware('throttle:60,1')
         ->name('search.autocomplete');
-    Route::get('informes', Reports\IndexController::class)->name('reports.index');
+
+    // /informes se fusionó en /dashboard. Redirección permanente para
+    // bookmarks y notificaciones antiguas.
+    Route::redirect('informes', 'dashboard', 301);
+
+    // -----------------------------------------------------------------
+    // Email IMAP — sincronización por usuario (CLAUDE.md sec. 23 + ADR-0018).
+    //
+    // Cada usuario gestiona sus cuentas IMAP. Las contraseñas viven
+    // cifradas en BBDD (cast `encrypted`). El sync es manual y solo trae
+    // headers; los binarios se descargan al vincular un email a un
+    // expediente.
+    // -----------------------------------------------------------------
+    Route::get('configuracion/email/cuentas', EmailAccounts\IndexController::class)
+        ->middleware('can:email.use')
+        ->name('email-accounts.index');
+    Route::post('configuracion/email/cuentas', EmailAccounts\StoreController::class)
+        ->middleware(['can:email.use', 'throttle:10,1'])
+        ->name('email-accounts.store');
+    Route::put('configuracion/email/cuentas/{emailAccount}', EmailAccounts\UpdateController::class)
+        ->whereNumber('emailAccount')
+        ->middleware(['can:email.use', 'throttle:30,1'])
+        ->name('email-accounts.update');
+    Route::delete('configuracion/email/cuentas/{emailAccount}', EmailAccounts\DestroyController::class)
+        ->whereNumber('emailAccount')
+        ->middleware(['can:email.use', 'throttle:5,1'])
+        ->name('email-accounts.destroy');
+    Route::post('configuracion/email/cuentas/{emailAccount}/test', EmailAccounts\TestConnectionController::class)
+        ->whereNumber('emailAccount')
+        ->middleware(['can:email.use', 'throttle:5,1'])
+        ->name('email-accounts.test');
+
+    Route::get('email', Email\IndexController::class)
+        ->middleware('can:email.use')
+        ->name('email.index');
+    Route::post('email/cuentas/{emailAccount}/sincronizar', Email\SyncController::class)
+        ->whereNumber('emailAccount')
+        ->middleware(['can:email.use', 'throttle:10,1'])
+        ->name('email.sync');
+    Route::get('email/{email}', Email\ShowController::class)
+        ->whereNumber('email')
+        ->middleware('can:email.use')
+        ->name('email.show');
+    Route::post('email/{email}/vincular', Email\LinkController::class)
+        ->whereNumber('email')
+        ->middleware(['can:email.use', 'throttle:30,1'])
+        ->name('email.link');
+    Route::post('email/{email}/ignorar', Email\IgnoreController::class)
+        ->whereNumber('email')
+        ->middleware(['can:email.use', 'throttle:30,1'])
+        ->name('email.ignore');
+    Route::post('email/acciones', Email\BulkActionController::class)
+        ->middleware(['can:email.use', 'throttle:30,1'])
+        ->name('email.bulk');
+    Route::get('email/adjuntos/{attachment}/descargar', Email\AttachmentDownloadController::class)
+        ->whereNumber('attachment')
+        ->middleware(['can:email.use', 'throttle:60,1'])
+        ->name('email.attachments.download');
+    Route::get('email/adjuntos/{attachment}/preview', Email\AttachmentPreviewController::class)
+        ->whereNumber('attachment')
+        ->middleware(['can:email.use', 'throttle:60,1'])
+        ->name('email.attachments.preview');
+
+    // -----------------------------------------------------------------
+    // LexNET — bandeja de notificaciones (importación ZIP manual).
+    // El parser real corre en `LexnetZipImporter`. Throttling defensivo
+    // en mutaciones para limitar abuso aunque las acciones ya están bajo
+    // permisos `lexnet.*`.
+    // -----------------------------------------------------------------
+    Route::get('lexnet', Lexnet\IndexController::class)
+        ->middleware('can:lexnet.view')
+        ->name('lexnet.index');
+    Route::post('lexnet', Lexnet\StoreController::class)
+        ->middleware(['can:lexnet.upload', 'throttle:10,1'])
+        ->name('lexnet.store');
+    Route::get('lexnet/{lexnet}', Lexnet\ShowController::class)
+        ->whereNumber('lexnet')
+        ->middleware('can:lexnet.view')
+        ->name('lexnet.show');
+    Route::post('lexnet/{lexnet}/acuse', Lexnet\AcknowledgeController::class)
+        ->whereNumber('lexnet')
+        ->middleware(['can:lexnet.acknowledge', 'throttle:30,1'])
+        ->name('lexnet.acknowledge');
+    Route::post('lexnet/{lexnet}/vincular', Lexnet\LinkToCaseController::class)
+        ->whereNumber('lexnet')
+        ->middleware(['can:lexnet.link', 'throttle:30,1'])
+        ->name('lexnet.link');
+    Route::post('lexnet/{lexnet}/archivar', Lexnet\ArchiveController::class)
+        ->whereNumber('lexnet')
+        ->middleware(['can:lexnet.acknowledge', 'throttle:30,1'])
+        ->name('lexnet.archive');
+    Route::delete('lexnet/{lexnet}', Lexnet\DestroyController::class)
+        ->whereNumber('lexnet')
+        ->middleware(['can:lexnet.delete', 'throttle:5,1'])
+        ->name('lexnet.destroy');
+    Route::get('lexnet/archivos/{file}/descargar', Lexnet\DownloadFileController::class)
+        ->whereNumber('file')
+        ->middleware(['can:lexnet.view', 'throttle:60,1'])
+        ->name('lexnet.files.download');
 
     // -----------------------------------------------------------------
     // Fase 9 — Importación CSV/Excel (CLAUDE.md sec. 16).

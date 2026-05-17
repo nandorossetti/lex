@@ -1,3 +1,4 @@
+import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { CaseStatus } from '@/types/cases';
 
@@ -58,10 +59,9 @@ type Props = {
 
 export function CaseStatusBadge({ status, className }: Props) {
     return (
-        <span
-            data-slot="badge"
+        <Badge
+            variant="outline"
             className={cn(
-                'inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap',
                 STATUS_CLASSES[status] ??
                     'border-transparent bg-muted text-muted-foreground',
                 className,
@@ -69,7 +69,7 @@ export function CaseStatusBadge({ status, className }: Props) {
             aria-label={`Estado: ${STATUS_LABELS[status] ?? status}`}
         >
             {STATUS_LABELS[status] ?? status}
-        </span>
+        </Badge>
     );
 }
 

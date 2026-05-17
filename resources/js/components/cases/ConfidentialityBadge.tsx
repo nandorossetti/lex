@@ -1,5 +1,6 @@
 import { ShieldAlert, ShieldCheck } from 'lucide-react';
 
+import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { ConfidentialityLevel } from '@/types/cases';
 
@@ -13,7 +14,7 @@ const LEVEL_LABELS: Record<ConfidentialityLevel, string> = {
 const LEVEL_CLASSES: Record<ConfidentialityLevel, string> = {
     normal: 'border-transparent bg-muted text-muted-foreground',
     confidencial: 'border-transparent bg-secondary text-secondary-foreground',
-    muy_confidencial: 'border-warning/40 bg-warning/10 text-warning   ',
+    muy_confidencial: 'border-warning/40 bg-warning/10 text-warning',
     especialmente_protegido:
         'border-transparent bg-destructive text-background dark:bg-destructive/80',
 };
@@ -34,18 +35,14 @@ export function ConfidentialityBadge({
     const Icon = sensitive ? ShieldAlert : ShieldCheck;
 
     return (
-        <span
-            data-slot="badge"
-            className={cn(
-                'inline-flex w-fit shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap',
-                LEVEL_CLASSES[level] ?? 'border-input text-muted-foreground',
-                className,
-            )}
+        <Badge
+            variant="outline"
+            className={cn(LEVEL_CLASSES[level], className)}
             aria-label={`Confidencialidad: ${LEVEL_LABELS[level] ?? level}`}
         >
-            {showIcon && <Icon className="size-3" aria-hidden />}
+            {showIcon && <Icon aria-hidden />}
             {LEVEL_LABELS[level] ?? level}
-        </span>
+        </Badge>
     );
 }
 

@@ -12,6 +12,8 @@ import type { DocumentVersionResource } from '@/types/documents';
 type Props = {
     versions: DocumentVersionResource[];
     currentVersion: number;
+    selectedVersion?: number;
+    onSelect?: (version: number) => void;
 };
 
 function bytesToHuman(bytes: number): string {
@@ -61,7 +63,12 @@ function uploaderName(version: DocumentVersionResource): string {
  * Lista de versiones del documento. Solo lectura: la subida de una nueva
  * versión la gestiona `NewVersionDialog` desde el header de la página.
  */
-export function DocumentVersionsTable({ versions, currentVersion }: Props) {
+export function DocumentVersionsTable({
+    versions,
+    currentVersion,
+    selectedVersion,
+    onSelect,
+}: Props) {
     if (versions.length === 0) {
         return (
             <p className="rounded-md border border-dashed py-6 text-center text-xs text-muted-foreground">
@@ -86,9 +93,26 @@ export function DocumentVersionsTable({ versions, currentVersion }: Props) {
                 <TableBody>
                     {versions.map((version) => {
                         const isCurrent = version.version === currentVersion;
+                        const isSelected =
+                            selectedVersion !== undefined &&
+                            version.version === selectedVersion;
 
                         return (
-                            <TableRow key={version.id}>
+                            <TableRow
+                                key={version.id}
+                                data-state={isSelected ? 'selected' : undefined}
+                                onClick={() => onSelect?.(version.version)}
+                                className={
+                                    onSelect
+                                        ? 'cursor-pointer transition-colors hover:bg-muted/50'
+                                        : ''
+                                }
+                                title={
+                                    onSelect
+                                        ? 'Pulsa para previsualizar esta versión'
+                                        : undefined
+                                }
+                            >
                                 <TableCell className="font-mono">
                                     <span className="inline-flex items-center gap-1">
                                         v{version.version}
@@ -98,6 +122,14 @@ export function DocumentVersionsTable({ versions, currentVersion }: Props) {
                                                 className="text-[10px]"
                                             >
                                                 actual
+                                            </Badge>
+                                        )}
+                                        {isSelected && !isCurrent && (
+                                            <Badge
+                                                variant="outline"
+                                                className="text-[10px]"
+                                            >
+                                                en visor
                                             </Badge>
                                         )}
                                     </span>

@@ -204,7 +204,274 @@ class ShowController extends Controller
             // Sección económica: estricta filtración por permiso. Roles sin
             // `finance.view` reciben null y el frontend NO la renderiza.
             'economy' => $economy,
+            // Pestaña Timeline: vista unificada cronológica de todas las
+            // actuaciones del expediente. Agrega eventos ya cargados
+            // (no hace queries extra) y los ordena desc por fecha.
+            'timeline' => $this->buildTimeline($case, $user, $canViewFinance),
         ]);
+    }
+
+    /**
+     * Construye un feed cronológico unificado del expediente: apertura,
+     * documentos, comunicaciones, eventos de agenda, tareas, hitos
+     * procesales y movimientos económicos (si el usuario puede verlos).
+     *
+     * Cada item lleva un `type` consistente para que el frontend
+     * decida icono/color, y un `href` opcional para navegar al detalle.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function buildTimeline(LegalCase $case, ?User $user, bool $canViewFinance): array
+    {
+        $items = [];
+
+        // Apertura del expediente.
+        $items[] = [
+            'id' => 'case-opened:'.$case->id,
+            'type' => 'case_opened',
+            'occurred_at' => optional($case->opened_at ?? $case->created_at)->toIso8601String(),
+            'title' => 'Expediente abierto',
+            'description' => $case->title ?? null,
+            'actor' => $case->responsible ? ['id' => $case->responsible->id, 'name' => $case->responsible->name] : null,
+            'href' => null,
+        ];
+
+        if ($case->closed_at !== null) {
+            $items[] = [
+                'id' => 'case-closed:'.$case->id,
+                'type' => 'case_closed',
+                'occurred_at' => $case->closed_at->toIso8601String(),
+                'title' => 'Expediente cerrado',
+                'description' => null,
+                'actor' => null,
+                'href' => null,
+            ];
+        }
+
+        if ($case->archived_at !== null) {
+            $items[] = [
+                'id' => 'case-archived:'.$case->id,
+                'type' => 'case_archived',
+                'occurred_at' => $case->archived_at->toIso8601String(),
+                'title' => 'Expediente archivado',
+                'description' => null,
+                'actor' => null,
+                'href' => null,
+            ];
+        }
+
+        // Procedimientos: cada hito procesal (admisión, vista, sentencia).
+        foreach ($case->proceedings as $pr) {
+            /** @var Proceeding $pr */
+            $courtName = $pr->court?->name;
+
+            if ($pr->admission_date !== null) {
+                $items[] = [
+                    'id' => 'proc-admission:'.$pr->id,
+                    'type' => 'proceeding_admission',
+                    'occurred_at' => $pr->admission_date->toIso8601String(),
+                    'title' => 'Admisión a trámite',
+                    'description' => $pr->procedure_number
+                        ? sprintf('%s · %s', $pr->procedure_number, $courtName ?? '—')
+                        : $courtName,
+                    'actor' => null,
+                    'href' => null,
+                ];
+            }
+
+            if ($pr->trial_date !== null) {
+                $items[] = [
+                    'id' => 'proc-trial:'.$pr->id,
+                    'type' => 'proceeding_trial',
+                    'occurred_at' => $pr->trial_date->toIso8601String(),
+                    'title' => 'Vista / juicio señalado',
+                    'description' => $pr->procedure_number
+                        ? sprintf('%s · %s', $pr->procedure_number, $courtName ?? '—')
+                        : $courtName,
+                    'actor' => null,
+                    'href' => null,
+                ];
+            }
+
+            if ($pr->judgment_date !== null) {
+                $items[] = [
+                    'id' => 'proc-judgment:'.$pr->id,
+                    'type' => 'proceeding_judgment',
+                    'occurred_at' => $pr->judgment_date->toIso8601String(),
+                    'title' => 'Sentencia / resolución',
+                    'description' => $pr->procedure_number
+                        ? sprintf('%s · %s', $pr->procedure_number, $courtName ?? '—')
+                        : $courtName,
+                    'actor' => null,
+                    'href' => null,
+                ];
+            }
+        }
+
+        // Documentos (usamos document_date si existe, si no created_at).
+        foreach ($case->documents as $d) {
+            /** @var Document $d */
+            if ($user !== null && ! $user->can('view', $d)) {
+                continue;
+            }
+            $when = $d->document_date ?? $d->created_at;
+            $items[] = [
+                'id' => 'doc:'.$d->id,
+                'type' => 'document',
+                'occurred_at' => optional($when)->toIso8601String(),
+                'title' => $d->title,
+                'description' => $d->summary ?? $d->original_filename,
+                'mime_type' => $d->mime_type,
+                'document_type' => $d->document_type instanceof DocumentTypeEnum
+                    ? $d->document_type->label()
+                    : (string) $d->document_type,
+                'actor' => $d->uploader ? ['id' => $d->uploader->id, 'name' => $d->uploader->name] : null,
+                'href' => '/documentos/'.$d->id,
+            ];
+        }
+
+        // Comunicaciones (timeline interno por excelencia).
+        foreach ($case->communications as $c) {
+            /** @var Communication $c */
+            if ($user !== null && ! $user->can('view', $c)) {
+                continue;
+            }
+            $items[] = [
+                'id' => 'comm:'.$c->id,
+                'type' => 'communication',
+                'occurred_at' => optional($c->occurred_at)->toIso8601String(),
+                'title' => $c->subject ?? '(sin asunto)',
+                'description' => $c->summary !== null
+                    ? mb_substr((string) $c->summary, 0, 280)
+                    : null,
+                'communication_type' => $c->type instanceof CommunicationType
+                    ? $c->type->label()
+                    : (string) $c->type,
+                'direction' => $c->direction instanceof CommunicationDirection
+                    ? $c->direction->value
+                    : (string) $c->direction,
+                'actor' => $c->user ? ['id' => $c->user->id, 'name' => $c->user->name] : null,
+                'href' => null,
+            ];
+        }
+
+        // Eventos de agenda vinculados al expediente.
+        foreach ($case->events as $e) {
+            /** @var Event $e */
+            $items[] = [
+                'id' => 'event:'.$e->id,
+                'type' => 'event',
+                'occurred_at' => optional($e->starts_at)->toIso8601String(),
+                'title' => $e->title,
+                'description' => $e->description ?? $e->location ?? null,
+                'event_type' => $e->type instanceof EventType
+                    ? $e->type->label()
+                    : (string) $e->type,
+                'actor' => $e->responsible ? ['id' => $e->responsible->id, 'name' => $e->responsible->name] : null,
+                'href' => null,
+            ];
+        }
+
+        // Tareas: una entrada por creación y otra por completada (si lo está).
+        foreach ($case->tasks as $t) {
+            /** @var Task $t */
+            $items[] = [
+                'id' => 'task-created:'.$t->id,
+                'type' => 'task_created',
+                'occurred_at' => optional($t->created_at)->toIso8601String(),
+                'title' => 'Tarea creada: '.$t->title,
+                'description' => $t->due_at !== null
+                    ? 'Vence el '.$t->due_at->isoFormat('D MMM YYYY')
+                    : null,
+                'actor' => $t->assignee ? ['id' => $t->assignee->id, 'name' => $t->assignee->name] : null,
+                'href' => null,
+            ];
+
+            if ($t->completed_at !== null) {
+                $items[] = [
+                    'id' => 'task-completed:'.$t->id,
+                    'type' => 'task_completed',
+                    'occurred_at' => $t->completed_at->toIso8601String(),
+                    'title' => 'Tarea completada: '.$t->title,
+                    'description' => null,
+                    'actor' => $t->assignee ? ['id' => $t->assignee->id, 'name' => $t->assignee->name] : null,
+                    'href' => null,
+                ];
+            }
+        }
+
+        // Económico: solo si canViewFinance. No filtramos por usuario
+        // adicional porque las relaciones solo se cargan en ese caso.
+        if ($canViewFinance) {
+            foreach ($case->provisions ?? [] as $p) {
+                /** @var Provision $p */
+                $items[] = [
+                    'id' => 'prov:'.$p->id,
+                    'type' => 'provision',
+                    'occurred_at' => optional($p->requested_at ?? $p->created_at)->toIso8601String(),
+                    'title' => 'Provisión solicitada',
+                    'description' => $p->concept ?? null,
+                    'amount' => (string) $p->requested_amount,
+                    'actor' => null,
+                    'href' => null,
+                ];
+            }
+
+            foreach ($case->payments ?? [] as $p) {
+                /** @var Payment $p */
+                $items[] = [
+                    'id' => 'pay:'.$p->id,
+                    'type' => 'payment',
+                    'occurred_at' => optional($p->paid_at ?? $p->created_at)->toIso8601String(),
+                    'title' => 'Pago recibido',
+                    'description' => $p->concept ?? null,
+                    'amount' => (string) $p->amount,
+                    'actor' => null,
+                    'href' => null,
+                ];
+            }
+
+            foreach ($case->expenses ?? [] as $e) {
+                /** @var Expense $e */
+                $items[] = [
+                    'id' => 'exp:'.$e->id,
+                    'type' => 'expense',
+                    'occurred_at' => optional($e->expense_date ?? $e->created_at)->toIso8601String(),
+                    'title' => 'Gasto registrado',
+                    'description' => $e->concept ?? null,
+                    'amount' => (string) $e->amount,
+                    'actor' => null,
+                    'href' => null,
+                ];
+            }
+
+            foreach ($case->invoices ?? [] as $inv) {
+                /** @var Invoice $inv */
+                $items[] = [
+                    'id' => 'inv:'.$inv->id,
+                    'type' => 'invoice',
+                    'occurred_at' => optional($inv->issued_at ?? $inv->created_at)->toIso8601String(),
+                    'title' => 'Factura '.($inv->invoice_number ?? '#'.$inv->id),
+                    'description' => null,
+                    'amount' => (string) $inv->total_amount,
+                    'actor' => null,
+                    'href' => '/facturas/'.$inv->id,
+                ];
+            }
+        }
+
+        // Orden cronológico descendente (más reciente arriba). Items sin
+        // fecha se descartan: no aportan nada en una timeline.
+        $items = array_values(array_filter(
+            $items,
+            fn (array $i) => ! empty($i['occurred_at']),
+        ));
+
+        usort($items, function (array $a, array $b): int {
+            return strcmp((string) $b['occurred_at'], (string) $a['occurred_at']);
+        });
+
+        return $items;
     }
 
     /**
@@ -361,6 +628,7 @@ class ShowController extends Controller
             'occurred_at' => optional($c->occurred_at)->toIso8601String(),
             'subject' => $c->subject,
             'summary' => $c->summary,
+            'body_html' => $c->body_html,
             'next_action' => $c->next_action,
             'user' => $c->user ? [
                 'id' => $c->user->id,

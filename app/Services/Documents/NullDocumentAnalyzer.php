@@ -14,4 +14,9 @@ class NullDocumentAnalyzer implements DocumentAnalysisServiceInterface
     {
         return DocumentAnalysisResult::empty();
     }
+
+    public function analyzeBinary(string $binary, string $mimeType): DocumentAnalysisResult
+    {
+        return DocumentAnalysisResult::empty();
+    }
 }

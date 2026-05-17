@@ -1,11 +1,18 @@
-import { Head, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import { Lock, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
 
-import { ConfirmDialog } from '@/components/confirm-dialog';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -52,14 +59,25 @@ export default function CaseUnlock({
     const [resetOpen, setResetOpen] = useState(false);
     const resetForm = useForm<{ reason: string }>({ reason: '' });
 
-    const submitReset = () => {
+    const submitReset = (e: React.FormEvent) => {
+        e.preventDefault();
         resetForm.post(`/expedientes/${legalCase.id}/resetear-contrasena`, {
             preserveScroll: true,
             onSuccess: () => {
                 setResetOpen(false);
                 resetForm.reset('reason');
+                resetForm.clearErrors();
             },
         });
+    };
+
+    const closeReset = (open: boolean) => {
+        setResetOpen(open);
+
+        if (!open) {
+            resetForm.reset('reason');
+            resetForm.clearErrors();
+        }
     };
 
     return (
@@ -129,10 +147,24 @@ export default function CaseUnlock({
                             Sin contraseña establecida
                         </p>
                         <p className="mt-1 text-muted-foreground">
-                            El expediente exige contraseña pero todavía no se ha
-                            definido. Pide al responsable o al admin que
-                            establezca una desde la edición del expediente.
+                            El expediente exige contraseña pero todavía no se
+                            ha definido. Edita el expediente para establecer
+                            una nueva.
                         </p>
+                        {canReset && (
+                            <Button
+                                asChild
+                                variant="outline"
+                                size="sm"
+                                className="mt-3"
+                            >
+                                <Link
+                                    href={`/expedientes/${legalCase.id}/editar`}
+                                >
+                                    Editar expediente
+                                </Link>
+                            </Button>
+                        )}
                     </div>
                 )}
 
@@ -154,39 +186,65 @@ export default function CaseUnlock({
                 )}
             </div>
 
-            <ConfirmDialog
-                open={resetOpen}
-                onOpenChange={setResetOpen}
-                title="Resetear contraseña del expediente"
-                description={
-                    <div className="space-y-3">
-                        <p>
-                            Esta acción borra la contraseña actual del
-                            expediente. El responsable deberá establecer una
-                            nueva al editar el expediente. La acción queda
-                            registrada en auditoría con el motivo que indiques.
-                        </p>
-                        <div className="grid gap-2 text-left">
+            <Dialog open={resetOpen} onOpenChange={closeReset}>
+                <DialogContent>
+                    <form onSubmit={submitReset} className="grid gap-4">
+                        <DialogHeader>
+                            <DialogTitle>
+                                Resetear contraseña del expediente
+                            </DialogTitle>
+                            <DialogDescription>
+                                Esta acción borra la contraseña actual del
+                                expediente. El responsable deberá establecer
+                                una nueva al editar el expediente. La acción
+                                queda registrada en auditoría con el motivo
+                                que indiques.
+                            </DialogDescription>
+                        </DialogHeader>
+
+                        <div className="grid gap-2">
                             <Label htmlFor="reset-reason" required>
                                 Motivo del reset
                             </Label>
                             <Textarea
                                 id="reset-reason"
                                 rows={3}
+                                autoFocus
                                 value={resetForm.data.reason}
                                 onChange={(e) =>
                                     resetForm.setData('reason', e.target.value)
                                 }
                                 placeholder="Ej. el responsable ha olvidado la contraseña; lo solicita por escrito el {fecha}."
                             />
+                            <p className="text-xs text-muted-foreground">
+                                Mínimo 10 caracteres.
+                            </p>
                             <InputError message={resetForm.errors.reason} />
                         </div>
-                    </div>
-                }
-                confirmLabel="Resetear contraseña"
-                variant="destructive"
-                onConfirm={submitReset}
-            />
+
+                        <DialogFooter>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                onClick={() => closeReset(false)}
+                                disabled={resetForm.processing}
+                            >
+                                Cancelar
+                            </Button>
+                            <Button
+                                type="submit"
+                                variant="destructive"
+                                disabled={
+                                    resetForm.processing ||
+                                    resetForm.data.reason.trim().length < 10
+                                }
+                            >
+                                Resetear contraseña
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
         </AppLayout>
     );
 }

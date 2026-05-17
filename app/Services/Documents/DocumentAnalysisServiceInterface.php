@@ -14,4 +14,11 @@ use App\Models\DocumentVersion;
 interface DocumentAnalysisServiceInterface
 {
     public function analyze(DocumentVersion $version): DocumentAnalysisResult;
+
+    /**
+     * Variante sobre binario crudo (preview de subida): el archivo no
+     * está persistido todavía, solo lo recibimos en memoria. Devuelve
+     * el mismo `DocumentAnalysisResult` que `analyze()`.
+     */
+    public function analyzeBinary(string $binary, string $mimeType): DocumentAnalysisResult;
 }

@@ -1,3 +1,4 @@
+import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { CasePriority } from '@/types/cases';
 
@@ -23,17 +24,13 @@ type Props = {
 
 export function CasePriorityBadge({ priority, className }: Props) {
     return (
-        <span
-            data-slot="badge"
-            className={cn(
-                'inline-flex w-fit shrink-0 items-center justify-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap',
-                PRIORITY_CLASSES[priority] ?? 'border-input',
-                className,
-            )}
+        <Badge
+            variant="outline"
+            className={cn(PRIORITY_CLASSES[priority], className)}
             aria-label={`Prioridad: ${PRIORITY_LABELS[priority] ?? priority}`}
         >
             {PRIORITY_LABELS[priority] ?? priority}
-        </span>
+        </Badge>
     );
 }
 

@@ -14,8 +14,11 @@ use App\Models\Court;
 use App\Models\Document;
 use App\Models\Event as CalendarEvent;
 use App\Models\Expense;
+use App\Models\EmailAccount;
+use App\Models\EmailMessage;
 use App\Models\Invoice;
 use App\Models\LegalCase;
+use App\Models\LexnetNotification;
 use App\Models\Payment;
 use App\Models\Proceeding;
 use App\Models\Provision;
@@ -26,9 +29,12 @@ use App\Policies\CasePolicy;
 use App\Policies\CommunicationPolicy;
 use App\Policies\CourtPolicy;
 use App\Policies\DocumentPolicy;
+use App\Policies\EmailAccountPolicy;
+use App\Policies\EmailMessagePolicy;
 use App\Policies\EventPolicy;
 use App\Policies\ExpensePolicy;
 use App\Policies\InvoicePolicy;
+use App\Policies\LexnetNotificationPolicy;
 use App\Policies\PaymentPolicy;
 use App\Policies\ProceedingPolicy;
 use App\Policies\ProvisionPolicy;
@@ -38,6 +44,8 @@ use App\Services\Documents\DocumentAnalysisServiceInterface;
 use App\Services\Documents\LocalPrivateStorage;
 use App\Services\Documents\NullDocumentAnalyzer;
 use App\Services\Documents\StorageServiceInterface;
+use App\Services\Email\MailboxClientInterface;
+use App\Services\Email\WebklexImapClient;
 use App\Services\Search\PostgresFullTextSearch;
 use App\Services\Search\SearchServiceInterface;
 use Carbon\CarbonImmutable;
@@ -74,6 +82,9 @@ class AppServiceProvider extends ServiceProvider
         // Buscador global (Fase 8). Adaptador único por ahora; si en el
         // futuro se introduce Meilisearch/Typesense, se sustituye aquí.
         $this->app->bind(SearchServiceInterface::class, PostgresFullTextSearch::class);
+
+        // Cliente IMAP (ADR-0018). Inyectable para tests.
+        $this->app->bind(MailboxClientInterface::class, WebklexImapClient::class);
     }
 
     /**
@@ -124,6 +135,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Payment::class, PaymentPolicy::class);
         Gate::policy(Expense::class, ExpensePolicy::class);
         Gate::policy(Invoice::class, InvoicePolicy::class);
+        Gate::policy(LexnetNotification::class, LexnetNotificationPolicy::class);
+        Gate::policy(EmailAccount::class, EmailAccountPolicy::class);
+        Gate::policy(EmailMessage::class, EmailMessagePolicy::class);
     }
 
     /**

@@ -72,6 +72,11 @@ class AnalyzeDocumentMetadataWhitelistTest extends TestCase
                     confidence: 0.9,
                 );
             }
+
+            public function analyzeBinary(string $binary, string $mimeType): DocumentAnalysisResult
+            {
+                return $this->analyze(new DocumentVersion());
+            }
         };
     }
 

@@ -108,11 +108,32 @@ export function DocumentMetadataPanel({
         documentTypeOptions,
     );
 
-    const dates = (metadata.dates ?? []).map(normalizeDate);
-    const parties = (metadata.parties ?? []).map(normalizeParty);
-    const amounts = (metadata.amounts ?? []).map(normalizeAmount);
+    // El analyzer guarda los keys en español (Claude responde así por
+    // prompt). Aceptamos también los nombres en inglés por si en el
+    // futuro cambia.
+    const meta = metadata as Record<string, unknown>;
+    const summary = typeof meta.summary === 'string' ? meta.summary : null;
+    const rawDates = (meta.fechas ?? meta.dates ?? []) as unknown[];
+    const rawParties = (meta.partes ?? meta.parties ?? []) as unknown[];
+    const rawAmounts = (meta.importes ?? meta.amounts ?? []) as unknown[];
+
+    const dates = rawDates.map((d) =>
+        normalizeDate(d as string | { value: string; label?: string }),
+    );
+    const parties = rawParties.map((p) =>
+        normalizeParty(p as string | { name: string; role?: string }),
+    );
+    const amounts = rawAmounts.map((a) =>
+        normalizeAmount(
+            a as
+                | string
+                | number
+                | { value: number | string; concept?: string },
+        ),
+    );
 
     const hasContent =
+        Boolean(summary) ||
         Boolean(suggestedTypeLabel) ||
         dates.length > 0 ||
         parties.length > 0 ||
@@ -134,6 +155,14 @@ export function DocumentMetadataPanel({
                 </p>
             </CardHeader>
             <CardContent className="grid gap-4 text-sm">
+                {summary && (
+                    <Field label="Resumen">
+                        <p className="leading-relaxed text-foreground whitespace-pre-line">
+                            {summary}
+                        </p>
+                    </Field>
+                )}
+
                 {suggestedTypeLabel && (
                     <Field label="Tipo sugerido">
                         <Badge variant="secondary">{suggestedTypeLabel}</Badge>

@@ -1,10 +1,11 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
     ArrowLeft,
     ChevronDown,
     ChevronUp,
     Download,
     FileText,
+    Sparkles,
     Trash2,
     UploadCloud,
 } from 'lucide-react';
@@ -12,7 +13,6 @@ import { useMemo, useState } from 'react';
 
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { DocumentConfidentialityBadge } from '@/components/documents/DocumentConfidentialityBadge';
-import { DocumentMetadataPanel } from '@/components/documents/DocumentMetadataPanel';
 import { DocumentPreview } from '@/components/documents/DocumentPreview';
 import { DocumentVersionsTable } from '@/components/documents/DocumentVersionsTable';
 import { NewVersionDialog } from '@/components/documents/NewVersionDialog';
@@ -117,6 +117,15 @@ export default function DocumentShow({
 }: Props) {
     const [versionsOpen, setVersionsOpen] = useState(false);
     const [newVersionOpen, setNewVersionOpen] = useState(false);
+    // Versión a previsualizar. Por defecto, la actual.
+    const [selectedVersion, setSelectedVersion] = useState<number>(
+        document.current_version,
+    );
+    const reanalyzeForm = useForm({});
+    const launchOcr = () =>
+        reanalyzeForm.post(`/documentos/${document.id}/analizar`, {
+            preserveScroll: true,
+        });
 
     const breadcrumbs: BreadcrumbItem[] = useMemo(() => {
         const crumbs: BreadcrumbItem[] = [
@@ -201,6 +210,31 @@ export default function DocumentShow({
                         {permissions.canUploadVersion && (
                             <Button
                                 variant="outline"
+                                onClick={launchOcr}
+                                disabled={
+                                    reanalyzeForm.processing ||
+                                    document.ocr_status === 'processing'
+                                }
+                                title="Extraer texto y metadatos con IA"
+                            >
+                                <Sparkles
+                                    className={`mr-2 h-4 w-4 ${
+                                        reanalyzeForm.processing ||
+                                        document.ocr_status === 'processing'
+                                            ? 'animate-pulse'
+                                            : ''
+                                    }`}
+                                />
+                                {document.ocr_status === 'done'
+                                    ? 'Reanalizar'
+                                    : document.ocr_status === 'processing'
+                                      ? 'Analizando…'
+                                      : 'Analizar con IA'}
+                            </Button>
+                        )}
+                        {permissions.canUploadVersion && (
+                            <Button
+                                variant="outline"
                                 onClick={() => setNewVersionOpen(true)}
                             >
                                 <UploadCloud className="mr-2 h-4 w-4" />
@@ -223,16 +257,60 @@ export default function DocumentShow({
                 <div className="grid gap-6 lg:grid-cols-12">
                     {/* Preview */}
                     <div className="lg:col-span-8">
+                        {selectedVersion !== document.current_version && (
+                            <div className="mb-2 flex items-center justify-between rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning">
+                                <span>
+                                    Mostrando versión histórica{' '}
+                                    <strong>v{selectedVersion}</strong>
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setSelectedVersion(
+                                            document.current_version,
+                                        )
+                                    }
+                                    className="underline-offset-2 hover:underline"
+                                >
+                                    Volver a la actual
+                                </button>
+                            </div>
+                        )}
                         <DocumentPreview
                             documentId={document.id}
                             title={document.title}
-                            mimeType={document.mime_type}
+                            mimeType={
+                                versions.find(
+                                    (v) => v.version === selectedVersion,
+                                )?.mime_type ?? document.mime_type
+                            }
                             canDownload={permissions.canDownload}
+                            version={selectedVersion}
+                            currentVersion={document.current_version}
                         />
                     </div>
 
                     {/* Sidebar */}
                     <div className="space-y-4 lg:col-span-4">
+                        {document.summary && (
+                            <Card className="border-warning/40 bg-warning/5">
+                                <CardHeader className="pb-2">
+                                    <CardTitle className="flex items-center gap-2 text-sm text-warning">
+                                        <Sparkles
+                                            className="size-4"
+                                            aria-hidden
+                                        />
+                                        Resumen del documento
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <p className="text-sm leading-relaxed whitespace-pre-line">
+                                        {document.summary}
+                                    </p>
+                                </CardContent>
+                            </Card>
+                        )}
+
                         <Card>
                             <CardHeader>
                                 <CardTitle className="flex items-center gap-2 text-base">
@@ -352,17 +430,12 @@ export default function DocumentShow({
                                         currentVersion={
                                             document.current_version
                                         }
+                                        selectedVersion={selectedVersion}
+                                        onSelect={setSelectedVersion}
                                     />
                                 </CardContent>
                             )}
                         </Card>
-
-                        {/* Metadata IA */}
-                        <DocumentMetadataPanel
-                            metadata={document.metadata}
-                            ocrStatus={document.ocr_status}
-                            documentTypeOptions={options?.document_types}
-                        />
                     </div>
                 </div>
             </div>
