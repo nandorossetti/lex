@@ -11,6 +11,7 @@ use App\Enums\CommunicationVisibility;
 use App\Enums\ConfidentialityLevel;
 use App\Enums\DocumentStatus;
 use App\Enums\DocumentTypeEnum;
+use App\Enums\EventType;
 use App\Enums\ExpenseType;
 use App\Enums\InvoiceStatus;
 use App\Enums\Jurisdiction;

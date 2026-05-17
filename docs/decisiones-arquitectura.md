@@ -415,3 +415,67 @@ Adoptar **webklex/php-imap ^6.2** como cliente IMAP del módulo. La librería:
 - Vigilar avisos de seguridad de webklex/php-imap (Composer audit).
 - Si en algún momento Google fuerza OAuth (deshabilitando login con app passwords), levantar bandera y migrar a OAuth.
 
+## ADR-0020 - Cobertura de tests: driver pcov, exclusiones y umbral mínimo
+
+Fecha: 2026-05-17
+Estado: Aceptada
+Responsable: test-qa-specialist
+
+### Contexto
+
+El PHP de Laravel Herd (8.5) no incluye driver de cobertura (Xdebug/pcov) ni
+toolchain (`phpize`/`pecl`) para compilarlo, por lo que no se podía medir
+cobertura. Se necesitaba: (a) una forma reproducible de medirla, (b) decidir
+qué código es razonable cubrir y (c) un listón mínimo verificable en CI.
+
+### Decisión
+
+1. **Driver:** medir cobertura con el PHP 8.5 de Homebrew + extensión `pcov`
+   (tap `shivammathur/extensions/pcov@8.5`). Herd no se modifica; el PHP de
+   brew se usa **solo** para la corrida de cobertura.
+2. **Script reproducible:** `scripts/coverage.sh` localiza un PHP con
+   pcov/xdebug, genera informe texto + clover + HTML y, si `COVERAGE_MIN`
+   está definido, falla cuando la cobertura de líneas baja del umbral.
+   Expuesto como `composer test:coverage` (umbral 90%).
+3. **Exclusión:** `app/Services/Email/WebklexImapClient.php` se excluye de la
+   fuente de cobertura (`phpunit.xml` → `<source><exclude>`). Es el adaptador
+   IMAP real con I/O de red; se prueba vía `FakeMailboxClient` contra
+   `MailboxClientInterface`. Cubrirlo exigiría un servidor IMAP real.
+4. **Umbral mínimo:** 90% de líneas. Estado al fijarlo: **95.05%**
+   (7539/7932), 949 tests.
+
+### Alternativas consideradas
+
+- Activar Xdebug en Herd (GUI): rechazada como mecanismo de CI — no
+  reproducible ni scriptable; Xdebug además es más lento que pcov.
+- Compilar pcov contra el PHP de Herd: inviable, sin `phpize`/`php-config`.
+- Cobertura vía Docker: descartada por añadir orquestación de entorno (BD,
+  etc.) sin ganancia frente a brew + pcov.
+- Forzar 100%: rechazada — cubrir adaptadores de I/O y ramas defensivas
+  inalcanzables por esquema aporta tests frágiles de bajo valor.
+
+### Consecuencias
+
+- Medir cobertura en local requiere `brew install php shivammathur/extensions/pcov@8.5`
+  (documentado en el propio script y en `docs/despliegue.md`).
+- Ramas defensivas inalcanzables por esquema (FK `NOT NULL`/`cascade`) no se
+  persiguen; quedan documentadas en los tests correspondientes.
+- `coverage/` está en `.gitignore` (artefactos generados).
+
+### Seguimiento
+
+- Bugs detectados durante el aumento de cobertura, pendientes de decisión de
+  producto/seguridad (no se parchearon salvo el crash bloqueante de
+  `Cases\ShowController`):
+  - `Notifications\IndexController` renderiza `notifications/index` pero la
+    página React no existe → la bandeja de notificaciones está rota.
+  - `AuditAction` carece de los casos `ExpenseDeleted`/`ProvisionDeleted`;
+    los controladores Destroy persisten el string sin label type-safe.
+  - `ImportProcessor::validateRow()` trata el aviso de duplicado como error
+    bloqueante → filas legítimas descartadas en la migración.
+  - `UpdateInvoiceDraft` no revalida estado borrador (el `Gate::before` de
+    admin saltea `InvoicePolicy`).
+  - `PreviewController` no audita accesos denegados (la descarga sí).
+- Si CI corre en contenedor con pcov/xdebug nativo, `scripts/coverage.sh`
+  funciona sin cambios (detecta el driver disponible).
+

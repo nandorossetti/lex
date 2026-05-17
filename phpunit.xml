@@ -16,6 +16,11 @@
         <include>
             <directory>app</directory>
         </include>
+        <exclude>
+            <!-- Adaptador IMAP real (I/O de red): se prueba vía FakeMailboxClient
+                 contra MailboxClientInterface; cubrirlo exigiría un servidor IMAP real. -->
+            <file>app/Services/Email/WebklexImapClient.php</file>
+        </exclude>
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
