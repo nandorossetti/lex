@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Email;
 
+use App\Enums\AuditAction;
 use App\Http\Controllers\Controller;
 use App\Models\EmailMessage;
-use App\Enums\AuditAction;
 use App\Models\LegalCase;
 use App\Services\Email\EmailAttachmentDownloader;
 use App\Services\Email\MailboxClientInterface;

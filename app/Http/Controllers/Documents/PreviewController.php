@@ -4,12 +4,13 @@ namespace App\Http\Controllers\Documents;
 
 use App\Enums\AuditAction;
 use App\Enums\ConfidentialityLevel;
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Document;
 use App\Models\DocumentVersion;
+use App\Models\User;
 use App\Services\Security\AuditLogger;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -27,7 +28,28 @@ class PreviewController extends Controller
 
     public function __invoke(Request $request, Document $document): StreamedResponse
     {
-        Gate::authorize('view', $document);
+        $user = $request->user();
+
+        // El stream de preview es un vector de exfiltración equivalente a
+        // la descarga: si la policy `view` rechaza, se audita igual que
+        // DownloadController (sec. 11 — accesos denegados a documentos).
+        if ($user === null || ! $user->can('view', $document)) {
+            $this->audit->record(
+                AuditAction::DocumentAccessDenied,
+                $document,
+                [],
+                [],
+                [
+                    'role' => $this->primaryRoleOf($user),
+                    'document_id' => $document->id,
+                    'requested_by_user_id' => $user?->getKey(),
+                    'context' => 'preview',
+                ],
+                $user?->getKey(),
+            );
+
+            abort(403);
+        }
 
         // ?version=N permite previsualizar versiones anteriores desde
         // la tabla de versiones. Si no se pide o coincide con la
@@ -86,5 +108,34 @@ class PreviewController extends Controller
         $response->headers->set('X-Content-Type-Options', 'nosniff');
 
         return $response;
+    }
+
+    /**
+     * Rol "principal" del usuario para diagnosticar accesos denegados,
+     * priorizando el más restrictivo (coherente con DownloadController).
+     */
+    private function primaryRoleOf(?User $user): ?string
+    {
+        if ($user === null) {
+            return null;
+        }
+
+        $priority = [
+            UserRole::SoloLectura->value,
+            UserRole::ColaboradorExterno->value,
+            UserRole::Contabilidad->value,
+            UserRole::Administrativo->value,
+            UserRole::Abogado->value,
+            UserRole::Direccion->value,
+            UserRole::Admin->value,
+        ];
+
+        foreach ($priority as $role) {
+            if ($user->hasRole($role)) {
+                return $role;
+            }
+        }
+
+        return null;
     }
 }

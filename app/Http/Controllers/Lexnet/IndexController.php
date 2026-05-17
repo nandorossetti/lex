@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Lexnet;
 
-use App\Enums\LegalArea;
 use App\Enums\LexnetMessageClass;
 use App\Enums\LexnetNotificationStatus;
 use App\Http\Controllers\Controller;

@@ -2,16 +2,21 @@
 
 namespace App\Actions\Finance;
 
+use App\Enums\InvoiceStatus;
 use App\Models\Invoice;
 use App\Models\InvoiceLine;
 use App\Models\User;
 use App\Services\Finance\InvoiceTotalsCalculator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Actualiza una factura en borrador (Fase 7). Sustituye las líneas y
  * recalcula los totales en bcmath. Solo es invocable mientras el status
- * sigue siendo `borrador` (la policy hace cumplir esa restricción).
+ * sigue siendo `borrador`: además de la policy, la action revalida el
+ * estado defensivamente porque el `Gate::before` de admin saltea las
+ * policies y una factura emitida no debe poder reescribirse (integridad
+ * fiscal), igual que IssueInvoice/CancelInvoice.
  */
 class UpdateInvoiceDraft
 {
@@ -22,6 +27,16 @@ class UpdateInvoiceDraft
      */
     public function __invoke(Invoice $invoice, array $payload, User $user): Invoice
     {
+        $status = $invoice->status instanceof InvoiceStatus
+            ? $invoice->status
+            : InvoiceStatus::tryFrom((string) $invoice->status);
+
+        if ($status !== InvoiceStatus::Borrador) {
+            throw ValidationException::withMessages([
+                'status' => 'Solo las facturas en borrador pueden modificarse.',
+            ]);
+        }
+
         /** @var list<array<string, mixed>> $linesInput */
         $linesInput = $payload['lines'] ?? [];
         $totals = $this->calculator->calculate($linesInput);

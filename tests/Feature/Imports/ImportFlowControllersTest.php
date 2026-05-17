@@ -111,18 +111,18 @@ class ImportFlowControllersTest extends TestCase
         $import->refresh();
 
         $this->assertSame('validated', $import->status);
-        // NOTA: la fila duplicada (_warning_duplicate) también cuenta como
-        // error_row y queda status='invalid' (ver hallazgo en el reporte).
-        // Por tanto error_rows = 2 (MIG-BAD sin DNI + MIG-DUP duplicada).
-        $this->assertSame(2, (int) $import->error_rows);
-        $this->assertSame(1, (int) $import->valid_rows);
+        // El duplicado (_warning_duplicate) es un AVISO no bloqueante: la
+        // fila MIG-DUP queda 'valid' y se materializará. Sólo MIG-BAD
+        // (sin DNI) es error duro → error_rows = 1, valid_rows = 2.
+        $this->assertSame(1, (int) $import->error_rows);
+        $this->assertSame(2, (int) $import->valid_rows);
 
         $this->actingAs($admin)
             ->get(route('imports.show', $import))
             ->assertOk()
             ->assertInertia(fn (AssertableInertia $p) => $p
                 ->component('imports/show')
-                ->where('import.error_rows', 2)
+                ->where('import.error_rows', 1)
                 ->has('rows', 3));
     }
 

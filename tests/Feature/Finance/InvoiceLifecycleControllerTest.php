@@ -424,6 +424,29 @@ class InvoiceLifecycleControllerTest extends TestCase
             ])->assertForbidden();
     }
 
+    public function test_update_admin_blocked_on_issued_invoice_by_action(): void
+    {
+        // Regresión: el admin saltea InvoicePolicy (Gate::before), pero
+        // UpdateInvoiceDraft revalida el estado defensivamente. Una factura
+        // emitida NO debe poder reescribirse ni siquiera por admin
+        // (integridad fiscal).
+        $invoice = Invoice::factory()->issued()->create([
+            'client_id' => $this->client->id,
+            'status' => InvoiceStatus::Emitida->value,
+            'created_by' => $this->admin->id,
+        ]);
+        $original = (string) $invoice->total_amount;
+
+        $this->put(route('invoices.update', $invoice), [
+            'client_id' => $this->client->id,
+            'lines' => $this->validLines(),
+        ])->assertSessionHasErrors('status');
+
+        $invoice->refresh();
+        $this->assertSame(InvoiceStatus::Emitida->value, $invoice->status instanceof InvoiceStatus ? $invoice->status->value : $invoice->status);
+        $this->assertSame($original, (string) $invoice->total_amount);
+    }
+
     public function test_update_validation_rejects_empty_lines(): void
     {
         $invoice = Invoice::factory()->create([

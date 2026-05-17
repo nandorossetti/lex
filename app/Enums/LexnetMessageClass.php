@@ -44,11 +44,21 @@ enum LexnetMessageClass: string
             return self::Otros;
         }
 
-        $normalized = preg_replace(
-            '/[^a-zñ]/u',
-            '',
-            mb_strtolower(static::stripAccents($raw)),
-        ) ?? '';
+        // Separar en palabras y descartar conectores ("Traslado de copias"
+        // → "trasladocopias", "Acuse de recibo" → "acuserecibo"); collapsar
+        // sin más dejaba "trasladodecopias" y los alias nunca casaban.
+        $words = preg_split(
+            '/[^a-zñ]+/u',
+            mb_strtolower(self::stripAccents($raw)),
+            -1,
+            PREG_SPLIT_NO_EMPTY,
+        ) ?: [];
+
+        $stopwords = ['de', 'del', 'la', 'las', 'el', 'los', 'y', 'con', 'a'];
+        $normalized = implode('', array_filter(
+            $words,
+            static fn (string $w): bool => ! in_array($w, $stopwords, true),
+        ));
 
         return match ($normalized) {
             'notificacion', 'notif' => self::Notificacion,

@@ -464,18 +464,22 @@ qué código es razonable cubrir y (c) un listón mínimo verificable en CI.
 
 ### Seguimiento
 
-- Bugs detectados durante el aumento de cobertura, pendientes de decisión de
-  producto/seguridad (no se parchearon salvo el crash bloqueante de
-  `Cases\ShowController`):
-  - `Notifications\IndexController` renderiza `notifications/index` pero la
-    página React no existe → la bandeja de notificaciones está rota.
-  - `AuditAction` carece de los casos `ExpenseDeleted`/`ProvisionDeleted`;
-    los controladores Destroy persisten el string sin label type-safe.
-  - `ImportProcessor::validateRow()` trata el aviso de duplicado como error
-    bloqueante → filas legítimas descartadas en la migración.
-  - `UpdateInvoiceDraft` no revalida estado borrador (el `Gate::before` de
-    admin saltea `InvoicePolicy`).
-  - `PreviewController` no audita accesos denegados (la descarga sí).
+- Bugs detectados durante el aumento de cobertura, todos **corregidos** con
+  test de regresión:
+  - `Cases\ShowController`: faltaba `use App\Enums\EventType;` → HTTP 500 en
+    expedientes con eventos de agenda. Corregido.
+  - `Notifications\IndexController` renderizaba `notifications/index` sin
+    página React → bandeja rota. Creada `resources/js/pages/notifications/index.tsx`.
+  - `AuditAction`: añadidos `ExpenseDeleted`/`ProvisionDeleted` con label;
+    los Destroy ahora auditan con acción type-safe.
+  - `ImportProcessor`: el duplicado pasa a ser aviso no bloqueante
+    (`detectWarnings`); las filas legítimas se materializan.
+  - `UpdateInvoiceDraft`: revalida estado borrador defensivamente (igual que
+    `IssueInvoice`/`CancelInvoice`) frente al `Gate::before` de admin.
+  - `PreviewController`: audita `document.access_denied` igual que la
+    descarga (sec. 11).
+  - Menores: `EmailMessagePolicy::isOwner` compara con cast `int`;
+    `LexnetMessageClass::fromRaw` descarta conectores ("Traslado de copias").
 - Si CI corre en contenedor con pcov/xdebug nativo, `scripts/coverage.sh`
   funciona sin cambios (detecta el driver disponible).
 

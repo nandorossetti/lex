@@ -155,7 +155,7 @@ class LexnetZipImporter
             throw new RuntimeException('No se pudo crear el directorio temporal.');
         }
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         $opened = $zip->open($upload->getRealPath());
         if ($opened !== true) {
             throw new RuntimeException('El paquete no es un ZIP válido.');
@@ -229,8 +229,8 @@ class LexnetZipImporter
      *   procedure_type: ?string,
      *   nig: ?string,
      *   jurisdiction: ?string,
-     *   issued_at: ?\Carbon\CarbonImmutable,
-     *   received_at: ?\Carbon\CarbonImmutable,
+     *   issued_at: ?CarbonImmutable,
+     *   received_at: ?CarbonImmutable,
      *   raw: array<string, mixed>
      * }
      */
@@ -267,8 +267,8 @@ class LexnetZipImporter
      *   procedure_type: ?string,
      *   nig: ?string,
      *   jurisdiction: ?string,
-     *   issued_at: ?\Carbon\CarbonImmutable,
-     *   received_at: ?\Carbon\CarbonImmutable,
+     *   issued_at: ?CarbonImmutable,
+     *   received_at: ?CarbonImmutable,
      *   raw: array<string, mixed>
      * }
      */

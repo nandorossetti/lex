@@ -12,7 +12,9 @@ use Webklex\PHPIMAP\Attachment;
 use Webklex\PHPIMAP\Client;
 use Webklex\PHPIMAP\ClientManager;
 use Webklex\PHPIMAP\Folder;
+use Webklex\PHPIMAP\IMAP;
 use Webklex\PHPIMAP\Message;
+use Webklex\PHPIMAP\Support\Collection;
 
 /**
  * Adapter de webklex/php-imap (ADR-0018).
@@ -82,7 +84,7 @@ class WebklexImapClient implements MailboxClientInterface
             // `search()->validatedData()` devuelve a menudo `[[uid, ...]]`
             // (un nivel extra) según el servidor IMAP. `flatten()` deja
             // un array plano de UIDs sin importar la forma exacta.
-            $allUids = collect($uids instanceof \Webklex\PHPIMAP\Support\Collection
+            $allUids = collect($uids instanceof Collection
                 ? $uids->all()
                 : (array) $uids)
                 ->flatten()
@@ -120,7 +122,7 @@ class WebklexImapClient implements MailboxClientInterface
             foreach ($uidList as $uid) {
                 try {
                     $detailQuery = $folder->query()
-                        ->setFetchOptions(\Webklex\PHPIMAP\IMAP::FT_PEEK)
+                        ->setFetchOptions(IMAP::FT_PEEK)
                         ->setFetchBody(false)
                         ->softFail(true);
 
@@ -182,7 +184,7 @@ class WebklexImapClient implements MailboxClientInterface
                 to: $uid,
                 mode: $seen ? '+' : '-',
                 silent: true,
-                uid: \Webklex\PHPIMAP\IMAP::ST_UID,
+                uid: IMAP::ST_UID,
             );
         } catch (Throwable $e) {
             throw new RuntimeException(
@@ -212,7 +214,7 @@ class WebklexImapClient implements MailboxClientInterface
                 to: $uid,
                 mode: '+',
                 silent: true,
-                uid: \Webklex\PHPIMAP\IMAP::ST_UID,
+                uid: IMAP::ST_UID,
             );
             $client->getConnection()->expunge();
         } catch (Throwable $e) {
@@ -235,7 +237,7 @@ class WebklexImapClient implements MailboxClientInterface
             $folder = $this->openInbox($client);
 
             $message = $folder->query()
-                ->setFetchOptions(\Webklex\PHPIMAP\IMAP::FT_PEEK)
+                ->setFetchOptions(IMAP::FT_PEEK)
                 ->setFetchBody(true)
                 ->softFail(true)
                 ->getMessageByUid($uid);
@@ -268,7 +270,7 @@ class WebklexImapClient implements MailboxClientInterface
             $folder = $this->openInbox($client);
 
             $message = $folder->query()
-                ->setFetchOptions(\Webklex\PHPIMAP\IMAP::FT_PEEK)
+                ->setFetchOptions(IMAP::FT_PEEK)
                 ->setFetchBody(true)
                 ->getMessageByUid($uid);
 
@@ -348,8 +350,8 @@ class WebklexImapClient implements MailboxClientInterface
             // pierden delimiter, fetch, sequence, common_folders, etc.
             'options' => [
                 'delimiter' => '/',
-                'fetch' => \Webklex\PHPIMAP\IMAP::FT_PEEK,
-                'sequence' => \Webklex\PHPIMAP\IMAP::ST_UID,
+                'fetch' => IMAP::FT_PEEK,
+                'sequence' => IMAP::ST_UID,
                 'fetch_body' => true,
                 'fetch_flags' => true,
 

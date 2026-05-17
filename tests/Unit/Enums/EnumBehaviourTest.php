@@ -111,8 +111,10 @@ class EnumBehaviourTest extends TestCase
             'accented + upper' => ['NOTIFICACIÓN', LexnetMessageClass::Notificacion],
             'abbrev notif' => ['Notif.', LexnetMessageClass::Notificacion],
             'traslado plain' => ['Traslado', LexnetMessageClass::Traslado],
-            // El normalizador concatena letras: "TrasladoCopias" → "trasladocopias".
+            // El normalizador descarta conectores: "Traslado de copias"
+            // → ['traslado','copias'] → "trasladocopias".
             'traslado copias concat' => ['Traslado Copias', LexnetMessageClass::Traslado],
+            'traslado de copias real' => ['Traslado de copias', LexnetMessageClass::Traslado],
             'citacion' => ['Citación', LexnetMessageClass::Citacion],
             'emplazamiento' => ['EMPLAZAMIENTO', LexnetMessageClass::Emplazamiento],
             'requerimiento' => ['Requerimiento', LexnetMessageClass::Requerimiento],
@@ -120,6 +122,7 @@ class EnumBehaviourTest extends TestCase
             'mandamiento' => ['Mandamiento', LexnetMessageClass::Mandamiento],
             'acuse plain' => ['Acuse', LexnetMessageClass::Acuse],
             'acuse recibo concat' => ['Acuse Recibo', LexnetMessageClass::Acuse],
+            'acuse de recibo real' => ['Acuse de recibo', LexnetMessageClass::Acuse],
             'unknown → otros' => ['xyz-desconocido', LexnetMessageClass::Otros],
             'symbols only → otros' => ['--- 123 ---', LexnetMessageClass::Otros],
         ];

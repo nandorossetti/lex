@@ -101,13 +101,19 @@ class ImportProcessor
 
                 $raw = $this->mapRow($header, $cells);
                 $errors = $this->validateRow($raw);
+                $warnings = $this->detectWarnings($raw, $errors);
 
+                // Sólo los errores duros bloquean la fila; los avisos (p.ej.
+                // duplicado de documento) se conservan para que el operador
+                // decida, pero NO impiden que la fila se materialice.
                 $status = $errors === [] ? 'valid' : 'invalid';
                 if ($status === 'valid') {
                     $validRows++;
                 } else {
                     $errorRows++;
                 }
+
+                $issues = $errors + $warnings;
 
                 ImportRow::updateOrCreate(
                     [
@@ -118,7 +124,7 @@ class ImportProcessor
                         'status' => $status,
                         'raw_data' => $raw,
                         'normalized_data' => $status === 'valid' ? $this->normalize($raw) : null,
-                        'errors' => $errors === [] ? null : $errors,
+                        'errors' => $issues === [] ? null : $issues,
                     ],
                 );
             }
@@ -206,18 +212,34 @@ class ImportProcessor
             $errors['email'] = 'Email con formato inválido';
         }
 
-        // Detección de duplicados contra BD: marcamos como aviso pero no
-        // bloqueamos validación — el operador decide si reprocesar.
+        return $errors;
+    }
+
+    /**
+     * Avisos no bloqueantes: se guardan junto a los errores para que el
+     * operador los revise, pero la fila sigue siendo `valid` y se
+     * materializa en la ejecución (el duplicado de documento es legítimo,
+     * p.ej. un segundo expediente del mismo cliente).
+     *
+     * @param  array<string, mixed>  $raw
+     * @param  array<string, string>  $errors
+     * @return array<string, string>
+     */
+    private function detectWarnings(array $raw, array $errors): array
+    {
+        $warnings = [];
+
+        $dni = isset($raw['dni_nif']) ? strtoupper(trim((string) $raw['dni_nif'])) : '';
         if ($dni !== '' && ! isset($errors['dni_nif'])) {
             $exists = Client::query()
                 ->where('document_number', $dni)
                 ->exists();
             if ($exists) {
-                $errors['_warning_duplicate'] = 'Ya existe un cliente con ese documento';
+                $warnings['_warning_duplicate'] = 'Ya existe un cliente con ese documento';
             }
         }
 
-        return $errors;
+        return $warnings;
     }
 
     /**

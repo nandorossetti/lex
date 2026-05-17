@@ -72,10 +72,12 @@ enum AuditAction: string
     // Finance
     case ProvisionCreated = 'provision.created';
     case ProvisionUpdated = 'provision.updated';
+    case ProvisionDeleted = 'provision.deleted';
     case PaymentCreated = 'payment.created';
     case PaymentUpdated = 'payment.updated';
     case PaymentDeleted = 'payment.deleted';
     case ExpenseCreated = 'expense.created';
+    case ExpenseDeleted = 'expense.deleted';
     case InvoiceCreated = 'invoice.created';
     case InvoiceIssued = 'invoice.issued';
     case InvoiceCancelled = 'invoice.cancelled';
@@ -157,10 +159,12 @@ enum AuditAction: string
             self::TaskReassigned => 'Tarea reasignada',
             self::ProvisionCreated => 'Provisión registrada',
             self::ProvisionUpdated => 'Provisión actualizada',
+            self::ProvisionDeleted => 'Provisión anulada',
             self::PaymentCreated => 'Pago registrado',
             self::PaymentUpdated => 'Pago actualizado',
             self::PaymentDeleted => 'Pago eliminado',
             self::ExpenseCreated => 'Gasto registrado',
+            self::ExpenseDeleted => 'Gasto eliminado',
             self::InvoiceCreated => 'Factura creada',
             self::InvoiceIssued => 'Factura emitida',
             self::InvoiceCancelled => 'Factura anulada',

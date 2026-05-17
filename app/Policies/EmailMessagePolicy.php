@@ -41,6 +41,8 @@ class EmailMessagePolicy
     {
         $accountUserId = $message->account?->user_id ?? $message->loadMissing('account')->account?->user_id;
 
-        return $accountUserId === $user->getKey();
+        // Comparación robusta: el dueño legítimo no debe quedar fuera por
+        // una diferencia de tipo (int vs string) en el identificador.
+        return $accountUserId !== null && (int) $accountUserId === (int) $user->getKey();
     }
 }

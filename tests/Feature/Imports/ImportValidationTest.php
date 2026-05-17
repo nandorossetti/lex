@@ -90,9 +90,17 @@ class ImportValidationTest extends TestCase
         app(ImportProcessor::class)->validate($import);
 
         $row = ImportRow::where('import_id', $import->id)->first();
-        // El warning marca la fila como inválida (errors no vacío). El operador
-        // decide manualmente si fuerza.
+        // El duplicado es un AVISO no bloqueante: se conserva en `errors`
+        // para que el operador lo revise, pero la fila sigue siendo válida
+        // y se materializa (un segundo expediente del mismo cliente es
+        // legítimo). Ningún error duro presente.
         $this->assertArrayHasKey('_warning_duplicate', $row->errors);
+        $this->assertSame('valid', $row->status);
+        $this->assertNotNull($row->normalized_data);
+
+        $import->refresh();
+        $this->assertSame(1, $import->valid_rows);
+        $this->assertSame(0, $import->error_rows);
     }
 
     /**

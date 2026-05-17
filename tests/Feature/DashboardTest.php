@@ -126,7 +126,7 @@ class DashboardTest extends TestCase
         $this->assertFalse($props['permissions']['canViewAll']);
     }
 
-    public function test_admin_has_canViewAll_true(): void
+    public function test_admin_has_can_view_all_true(): void
     {
         $admin = User::factory()->create();
         $admin->assignRole(UserRole::Admin->value);
@@ -140,7 +140,7 @@ class DashboardTest extends TestCase
             );
     }
 
-    public function test_direccion_has_canViewAll_true(): void
+    public function test_direccion_has_can_view_all_true(): void
     {
         $direccion = User::factory()->create();
         $direccion->assignRole(UserRole::Direccion->value);

@@ -11,6 +11,7 @@ use App\Enums\LexnetNotificationStatus;
 use App\Enums\OcrStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Document;
+use App\Models\DocumentVersion;
 use App\Models\LegalCase;
 use App\Models\LexnetNotification;
 use App\Services\Security\AuditLogger;
@@ -97,7 +98,7 @@ class LinkToCaseController extends Controller
                         ],
                     ]);
 
-                    \App\Models\DocumentVersion::create([
+                    DocumentVersion::create([
                         'document_id' => $document->id,
                         'version' => 1,
                         'uploaded_by' => $request->user()->getKey(),

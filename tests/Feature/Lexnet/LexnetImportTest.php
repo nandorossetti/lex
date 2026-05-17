@@ -59,7 +59,7 @@ class LexnetImportTest extends TestCase
     private function buildZip(string $name = 'mensaje_LEXNET_202605_001234.zip'): UploadedFile
     {
         $tmp = tempnam(sys_get_temp_dir(), 'lex_zip_');
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         $zip->open($tmp, ZipArchive::OVERWRITE | ZipArchive::CREATE);
 
         $fixture = file_get_contents(base_path('tests/Fixtures/lexnet/DescriptorMensaje.xml'));
@@ -152,7 +152,7 @@ class LexnetImportTest extends TestCase
         $importer = app(LexnetZipImporter::class);
 
         $tmp = tempnam(sys_get_temp_dir(), 'lex_nodesc_');
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         $zip->open($tmp, ZipArchive::OVERWRITE | ZipArchive::CREATE);
         $zip->addFromString('Anexo.pdf', '%PDF-1.4 fake anexo');
         $zip->close();
@@ -167,7 +167,7 @@ class LexnetImportTest extends TestCase
         // Sin descriptor → message_class cae a "otros" y los demás
         // metadatos quedan null; el subject toma el nombre del ZIP
         // como pista.
-        $this->assertSame(\App\Enums\LexnetMessageClass::Otros, $notification->message_class);
+        $this->assertSame(LexnetMessageClass::Otros, $notification->message_class);
         $this->assertSame('paquete-sin-descriptor', $notification->subject);
         $this->assertNull($notification->procedure_number);
 

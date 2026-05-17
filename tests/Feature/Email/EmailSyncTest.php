@@ -42,7 +42,7 @@ class EmailSyncTest extends TestCase
 
         Storage::fake('local_private');
 
-        $this->fakeClient = new FakeMailboxClient();
+        $this->fakeClient = new FakeMailboxClient;
         $this->app->instance(MailboxClientInterface::class, $this->fakeClient);
     }
 

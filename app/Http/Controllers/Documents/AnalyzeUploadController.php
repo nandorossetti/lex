@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Documents;
 
 use App\Http\Controllers\Controller;
+use App\Models\Document;
 use App\Models\LegalCase;
 use App\Services\Documents\DocumentAnalysisServiceInterface;
 use App\Services\Documents\NullDocumentAnalyzer;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -32,7 +34,7 @@ class AnalyzeUploadController extends Controller
 
     public function __invoke(Request $request, LegalCase $case): JsonResponse
     {
-        Gate::authorize('create', [\App\Models\Document::class, $case]);
+        Gate::authorize('create', [Document::class, $case]);
 
         $maxKb = (int) (config('lex.documents.max_size_mb', 50) * 1024);
 
@@ -141,7 +143,7 @@ class AnalyzeUploadController extends Controller
      *  - dd/mm/yyyy, dd-mm-yyyy, dd.mm.yyyy.
      *  - "22 de abril de 2026" / "22 abril 2026".
      */
-    private function parseSpanishDate(string $value): ?\Carbon\CarbonImmutable
+    private function parseSpanishDate(string $value): ?CarbonImmutable
     {
         $value = trim($value);
         if ($value === '') {
@@ -150,7 +152,7 @@ class AnalyzeUploadController extends Controller
 
         // 1. Intento directo (cubre ISO y muchos formatos comunes).
         try {
-            return \Carbon\CarbonImmutable::parse($value);
+            return CarbonImmutable::parse($value);
         } catch (Throwable) {
             // continuamos con los heurísticos.
         }
@@ -164,7 +166,7 @@ class AnalyzeUploadController extends Controller
                 $year += 2000;
             }
             try {
-                return \Carbon\CarbonImmutable::create($year, $month, $day);
+                return CarbonImmutable::create($year, $month, $day);
             } catch (Throwable) {
                 return null;
             }
@@ -191,7 +193,7 @@ class AnalyzeUploadController extends Controller
             ]);
             if (isset($months[$monthKey])) {
                 try {
-                    return \Carbon\CarbonImmutable::create($year, $months[$monthKey], $day);
+                    return CarbonImmutable::create($year, $months[$monthKey], $day);
                 } catch (Throwable) {
                     return null;
                 }

@@ -73,10 +73,11 @@ class FinanceMutationControllersTest extends TestCase
 
         $this->assertSoftDeleted('expenses', ['id' => $expense->id]);
 
-        // No existe AuditAction::ExpenseDeleted; el trait Auditable graba la
-        // acción como string "{prefix}.deleted" → "expense.deleted".
+        // AuditAction::ExpenseDeleted ('expense.deleted') es type-safe y
+        // tiene label legible.
+        $this->assertSame('Gasto eliminado', AuditAction::ExpenseDeleted->label());
         $log = AuditLog::query()
-            ->where('action', 'expense.deleted')
+            ->where('action', AuditAction::ExpenseDeleted->value)
             ->where('entity_id', $expense->id)
             ->first();
         self::assertNotNull($log, 'El borrado de gasto debe auditarse');
@@ -127,10 +128,11 @@ class FinanceMutationControllersTest extends TestCase
 
         $this->assertSoftDeleted('provisions', ['id' => $provision->id]);
 
-        // No existe AuditAction::ProvisionDeleted; string "provision.deleted".
+        // AuditAction::ProvisionDeleted ('provision.deleted'), type-safe.
+        self::assertSame('Provisión anulada', AuditAction::ProvisionDeleted->label());
         self::assertNotNull(
             AuditLog::query()
-                ->where('action', 'provision.deleted')
+                ->where('action', AuditAction::ProvisionDeleted->value)
                 ->where('entity_id', $provision->id)
                 ->first(),
             'El borrado de provisión debe auditarse'

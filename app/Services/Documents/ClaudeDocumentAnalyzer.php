@@ -2,6 +2,7 @@
 
 namespace App\Services\Documents;
 
+use App\Enums\DocumentStatus;
 use App\Enums\DocumentTypeEnum;
 use App\Models\DocumentVersion;
 use Illuminate\Support\Facades\Http;
@@ -203,7 +204,7 @@ PROMPT;
         // Validado contra `DocumentStatus::tryFrom()` para descartar
         // valores inventados por la IA.
         if (is_string($parsed['suggested_status'] ?? null)) {
-            $statusValue = \App\Enums\DocumentStatus::tryFrom($parsed['suggested_status'])?->value;
+            $statusValue = DocumentStatus::tryFrom($parsed['suggested_status'])?->value;
             if ($statusValue !== null) {
                 $metadata['suggested_status'] = $statusValue;
             }

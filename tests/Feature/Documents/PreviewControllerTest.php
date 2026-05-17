@@ -116,14 +116,11 @@ class PreviewControllerTest extends TestCase
     }
 
     /**
-     * HALLAZGO (no bloqueante): a diferencia de DownloadController, el
-     * PreviewController NO registra `document.access_denied` cuando la
-     * policy `view` rechaza. El stream de preview es un vector de
-     * exfiltración equivalente a la descarga; conviene auditar también
-     * los intentos denegados de preview. Documentamos el gap fijando el
-     * comportamiento actual: tras un 403 NO hay audit access_denied.
+     * Regresión: el stream de preview es un vector de exfiltración
+     * equivalente a la descarga, por lo que un intento denegado debe
+     * auditarse como `document.access_denied`, igual que DownloadController.
      */
-    public function test_preview_denied_does_not_audit_access_denied_gap(): void
+    public function test_preview_denied_audits_access_denied(): void
     {
         $owner = $this->admin();
         $document = $this->makeDocument($owner);
@@ -137,13 +134,14 @@ class PreviewControllerTest extends TestCase
             ->get(route('documents.preview', $document))
             ->assertForbidden();
 
-        self::assertSame(
-            0,
-            AuditLog::query()
-                ->where('action', AuditAction::DocumentAccessDenied->value)
-                ->where('entity_id', $document->id)->count(),
-            'Comportamiento actual: preview denegada no audita (gap a reportar)'
-        );
+        $log = AuditLog::query()
+            ->where('action', AuditAction::DocumentAccessDenied->value)
+            ->where('entity_id', $document->id)
+            ->first();
+
+        self::assertNotNull($log, 'Preview denegada debe auditar document.access_denied');
+        self::assertSame('preview', $log->metadata['context'] ?? null);
+        self::assertSame($intruso->id, $log->user_id);
     }
 
     public function test_preview_unknown_version_returns_404(): void

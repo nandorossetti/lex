@@ -75,7 +75,7 @@ class AnalyzeDocumentMetadataWhitelistTest extends TestCase
 
             public function analyzeBinary(string $binary, string $mimeType): DocumentAnalysisResult
             {
-                return $this->analyze(new DocumentVersion());
+                return $this->analyze(new DocumentVersion);
             }
         };
     }
